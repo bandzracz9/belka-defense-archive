@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Belka Defense Desk Archive — Failaka Coastal Theater</title>
+  <style>
+    :root {
+      --bg-top: #cfe7fa;
+      --bg-mid: #e9f4fc;
+      --bg-bot: #f7fbff;
+      --ink: #0f2238;
+      --muted: #47627d;
+      --panel: rgba(255, 255, 255, 0.9);
+      --panel-solid: #ffffff;
+      --border: rgba(15, 34, 56, 0.14);
+      --accent: #0b5cab;
+      --accent-soft: rgba(11, 92, 171, 0.12);
+      --threat: #c62828;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #eef5fb;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Editorial Archive Header */
+    .archive-header {
+      background: var(--panel-solid);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
+    }
+
+    .archive-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .archive-brand {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .archive-nav a {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+    }
+
+    .archive-meta {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .archive-meta strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* 3D Viewport Wrapper */
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 76vh;
+      min-height: 500px;
+      max-height: 820px;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-bot) 100%);
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #canvas-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    #canvas-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* HUD Bar Over 3D Scene */
+    .hud-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .hud-title {
+      pointer-events: auto;
+      background: rgba(15, 34, 56, 0.88);
+      color: #ffffff;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 18px rgba(15, 34, 56, 0.18);
+    }
+
+    .hud-title span {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: #cde4fa;
+    }
+
+    .hud-controls {
+      pointer-events: auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid rgba(15, 34, 56, 0.18);
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 34, 56, 0.12);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Collapsible Menu Drawer */
+    .menu-drawer {
+      position: absolute;
+      top: 64px;
+      right: 12px;
+      width: min(350px, calc(100vw - 24px));
+      max-height: calc(100% - 80px);
+      overflow-y: auto;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 14px 32px rgba(15, 34, 56, 0.22);
+      z-index: 30;
+      display: none;
+    }
+
+    .menu-drawer.open {
+      display: block;
+    }
+
+    .menu-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin: 8px 0 6px;
+    }
+
+    .menu-section-title:first-child {
+      margin-top: 0;
+    }
+
+    .layer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 34, 56, 0.08);
+      font-size: 12px;
+    }
+
+    .layer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    .layer-name {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .layer-spec {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .layer-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sim-row input[type="range"] {
+      width: 140px;
+      accent-color: var(--accent);
+    }
+
+    /* Floating 3D Labels */
+    .label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      border: 1px solid rgba(15, 34, 56, 0.18);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(15, 34, 56, 0.12);
+      z-index: 10;
+    }
+
+    .label-3d.threat {
+      background: rgba(198, 40, 40, 0.92);
+      color: #ffffff;
+      border-color: rgba(120, 15, 15, 0.4);
+    }
+
+    .label-3d.site {
+      background: rgba(15, 34, 56, 0.9);
+      color: #ffffff;
+    }
+
+    .hud-footer {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .pill-note {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Lower Archive Notes */
+    .archive-notes {
+      padding: 14px 16px 28px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .archive-notes h2 {
+      font-size: 15px;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .archive-notes p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="archive-header" id="archive">
+    <div class="archive-top">
+      <div class="archive-brand">Belka Defense Desk Archive</div>
+      <nav class="archive-nav">
+        <a href="#archive">Archive</a>
+      </nav>
+    </div>
+    <div class="archive-meta">
+      <span><strong>Theater:</strong> Failaka Island Coastal Sector</span>
+      <span><strong>Altitude:</strong> 0–700 km</span>
+      <span><strong>Range:</strong> 0–1,250 km</span>
+      <span><strong>Backdrop:</strong> Daylight Sky</span>
+    </div>
+  </header>
+
+  <main class="viewport-wrap">
+    <div id="canvas-container"></div>
+    <div id="labels-container"></div>
+
+    <div class="hud-bar">
+      <div class="hud-title">
+        Belka Coastal Air &amp; Missile Defense
+        <span>Failaka Island • 0–700 km Alt • 0–1,250 km Range</span>
+      </div>
+      <div class="hud-controls">
+        <button class="btn" id="pause-btn" type="button">Pause</button>
+        <button class="btn primary" id="menu-btn" type="button">Menu</button>
+      </div>
+    </div>
+
+    <aside class="menu-drawer" id="menu-drawer" aria-label="Systems and Layers Menu">
+      <div class="menu-section-title">Interceptor &amp; Kill-Zone Layers</div>
+      <div id="system-toggles"></div>
+
+      <div class="menu-section-title">Radar &amp; Sensor Envelopes</div>
+      <div id="radar-toggles"></div>
+
+      <div class="menu-section-title">Trajectories &amp; Playback</div>
+      <div class="layer-item">
+        <div class="layer-left">
+          <span class="swatch" style="background:#c62828;"></span>
+          <div>
+            <span class="layer-name">Incoming Threats &amp; Interceptors</span>
+            <span class="layer-spec">Rezvan, Haj Qasem, Fajr-5, Paveh, Fateh-110</span>
+          </div>
+        </div>
+        <input type="checkbox" id="toggle-threats" checked />
+      </div>
+
+      <div class="sim-row">
+        <label for="speed-slider">Track Speed</label>
+        <input type="range" id="speed-slider" min="0.2" max="2.5" step="0.1" value="1.0" />
+        <span id="speed-val">1.0x</span>
+      </div>
+
+      <div class="sim-row" style="margin-top:10px;">
+        <button class="btn" id="reset-cam-btn" type="button" style="width:100%;">Reset Camera View</button>
+      </div>
+    </aside>
+
+    <div class="hud-footer">
+      <div class="pill-note">Drag to orbit • Pinch/scroll to zoom</div>
+      <div class="pill-note" id="clock-readout">Sim T+00:00</div>
+    </div>
+  </main>
+
+  <section class="archive-notes">
+    <h2>Failaka Island Coastal Defense Envelope</h2>
+    <p>
+      Interactive 3D coastal engagement volume centered on <strong>Failaka Island</strong> across a <strong>0–700 km</strong> altitude column and <strong>0–1,250 km</strong> range axis. Open <strong>Menu</strong> to toggle individual interceptors, kill-zone rings, radar domes, and live moving threat/interceptor tracks.
+    </p>
+  </section>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Scene & Daylight Sky Setup
+    const container = document.getElementById('canvas-container');
+    const labelsContainer = document.getElementById('labels-container');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#dceefa');
+    scene.fog = new THREE.FogExp2('#e4f2fc', 0.00022);
+
+    const camera = new THREE.PerspectiveCamera(
+      46,
+      container.clientWidth / container.clientHeight,
+      0.5,
+      3000
+    );
+    const defaultCamPos = new THREE.Vector3(165, 92, 235);
+    const defaultTarget = new THREE.Vector3(35, 36, -15);
+    camera.position.copy(defaultCamPos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.target.copy(defaultTarget);
+    controls.minDistance = 35;
+    controls.maxDistance = 680;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    // Lighting for Daylight Sky
+    const hemiLight = new THREE.HemisphereLight('#ffffff', '#6fa3c7', 1.35);
+    hemiLight.position.set(0, 300, 0);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight('#fff8eb', 1.5);
+    sunLight.position.set(160, 240, 120);
+    scene.add(sunLight);
+
+    // Coordinate Mapping:
+    // Altitude: 0..700 km -> Y = 0..140 world units (0.2 units per km)
+    // Range: 0..1,250 km -> Radial/X-Z scale = 0.14 world units per km (max radius ~175)
+    const ALT_SCALE = 0.2;
+    const RNG_SCALE = 0.14;
+    const MAX_ALT_Y = 700 * ALT_SCALE; // 140
+    const MAX_RNG_R = 1250 * RNG_SCALE; // 175
+
+    // Coastal Theater: Sea + Coastline + Failaka Island
+    const seaGeo = new THREE.PlaneGeometry(900, 900, 32, 32);
+    seaGeo.rotateX(-Math.PI / 2);
+    const seaMat = new THREE.MeshStandardMaterial({
+      color: '#3b8ec4',
+      roughness: 0.35,
+      metalness: 0.15
+    });
+    const seaMesh = new THREE.Mesh(seaGeo, seaMat);
+    seaMesh.position.set(45, -0.4, 0);
+    scene.add(seaMesh);
+
+    // Coastal landmass arc on the western/inland edge
+    const coastGeo = new THREE.BoxGeometry(220, 2.2, 720);
+    const coastMat = new THREE.MeshStandardMaterial({
+      color: '#cbb994',
+      roughness: 0.85,
+      metalness: 0.02
+    });
+    const coastMesh = new THREE.Mesh(coastGeo, coastMat);
+    coastMesh.position.set(-145, 0.5, 0);
+    scene.add(coastMesh);
+
+    // Failaka Island (Defended Hub at Origin [0, 1.2, 0])
+    const islandGeo = new THREE.CylinderGeometry(8.5, 11.5, 2.6, 20);
+    const islandMat = new THREE.MeshStandardMaterial({
+      color: '#8aa86b',
+      roughness: 0.8
+    });
+    const islandMesh = new THREE.Mesh(islandGeo, islandMat);
+    islandMesh.position.set(0, 0.9, 0);
+    scene.add(islandMesh);
+
+    // Range & Altitude Grid Lines
+    const gridGroup = new THREE.Group();
+    scene.add(gridGroup);
+
+    // Range rings at 250, 500, 750, 1000, 1250 km
+    [250, 500, 750, 1000, 1250].forEach((km) => {
+      const r = km * RNG_SCALE;
+      const pts = [];
+      for (let i = 0; i <= 72; i++) {
+        const a = (i / 72) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * r, 0.15, Math.sin(a) * r));
+      }
+      const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+      const lineMat = new THREE.LineBasicMaterial({
+        color: km === 1250 ? '#0b5cab' : '#1b4965',
+        transparent: true,
+        opacity: km === 1250 ? 0.55 : 0.25
+      });
+      gridGroup.add(new THREE.Line(lineGeo, lineMat));
+    });
+
+    // Vertical Altitude Axis on the left (-X, -Z edge) from 0 to 700 km
+    const axisX = -95;
+    const axisZ = 75;
+    const vLineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(axisX, 0, axisZ),
+      new THREE.Vector3(axisX, MAX_ALT_Y, axisZ)
+    ]);
+    gridGroup.add(new THREE.Line(vLineGeo, new THREE.LineBasicMaterial({ color: '#0f2238', opacity: 0.65, transparent: true })));
+
+    const labelAnchors = [];
+    function addFloatingLabel(text, posVec, className = '') {
+      const el = document.createElement('div');
+      el.className = `label-3d ${className}`.trim();
+      el.textContent = text;
+      labelsContainer.appendChild(el);
+      labelAnchors.push({ el, pos: posVec });
+      return el;
+    }
+
+    addFloatingLabel('Failaka Island', new THREE.Vector3(0, 6.5, 0), 'site');
+
+    [0, 100, 250, 400, 550, 700].forEach((altKm) => {
+      const y = altKm * ALT_SCALE;
+      const tickGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(axisX - 4, y, axisZ),
+        new THREE.Vector3(axisX + 4, y, axisZ)
+      ]);
+      gridGroup.add(new THREE.Line(tickGeo, new THREE.LineBasicMaterial({ color: '#0f2238' })));
+      addFloatingLabel(`${altKm} km`, new THREE.Vector3(axisX - 11, y, axisZ));
+    });
+
+    // Helper to build a partial 3D dome or wedge envelope
+    function createEnvelopeMesh({ radiusUnits, heightUnits, shapeType, color, opacity }) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const wireMat = new THREE.LineBasicMaterial({
+        color,
+        transparent: true,
+        opacity: Math.min(0.85, opacity * 3.2)
+      });
+
+      if (shapeType === 'dome') {
+        const domeGeo = new THREE.SphereGeometry(1, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.5);
+        domeGeo.scale(radiusUnits, Math.max(heightUnits, 2.2), radiusUnits);
+        const mesh = new THREE.Mesh(domeGeo, mat);
+        group.add(mesh);
+        const edges = new THREE.EdgesGeometry(domeGeo, 24);
+        group.add(new THREE.LineSegments(edges, wireMat));
+      } else if (shapeType === 'wedge') {
+        const wedgeGeo = new THREE.ConeGeometry(radiusUnits, Math.max(heightUnits, 2.5), 28, 1, true, 0, Math.PI * 1.15);
+        const mesh = new THREE.Mesh(wedgeGeo, mat);
+        mesh.position.y = Math.max(heightUnits, 2.5) * 0.5;
+        group.add(mesh);
+        const edges = new THREE.EdgesGeometry(wedgeGeo, 20);
+        const wire = new THREE.LineSegments(edges, wireMat);
+        wire.position.copy(mesh.position);
+        group.add(wire);
+      } else {
+        // kill-zone ring on surface / low altitude
+        const ringGeo = new THREE.RingGeometry(radiusUnits * 0.72, radiusUnits, 36);
+        ringGeo.rotateX(-Math.PI / 2);
+        const mesh = new THREE.Mesh(ringGeo, mat);
+        mesh.position.y = Math.max(heightUnits, 0.8);
+        group.add(mesh);
+        const borderPts = [];
+        for (let i = 0; i <= 48; i++) {
+          const a = (i / 48) * Math.PI * 2;
+          borderPts.push(new THREE.Vector3(Math.cos(a) * radiusUnits, mesh.position.y + 0.1, Math.sin(a) * radiusUnits));
+        }
+        group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(borderPts), wireMat));
+      }
+
+      return group;
+    }
+
+    // System & Radar Definitions
+    // Visual radii/heights stay proportional while keeping low-altitude/short-range zones readable
+    const defenseSystems = [
+      {
+        id: '48n6',
+        name: '48N6',
+        spec: '150 km range • 27,000 m alt • wedge',
+        shapeType: 'wedge',
+        radiusUnits: Math.max(150 * RNG_SCALE, 21),
+        heightUnits: Math.max(27 * ALT_SCALE, 14),
+        color: '#0b5cab',
+        opacity: 0.14,
+        category: 'system',
+        labelPos: new THREE.Vector3(16, 15, 12)
+      },
+      {
+        id: 'arrow2',
+        name: 'Arrow II',
+        spec: '90 km range • 60 km alt • dome',
+        shapeType: 'dome',
+        radiusUnits: Math.max(90 * RNG_SCALE, 14),
+        heightUnits: 60 * ALT_SCALE,
+        color: '#00838f',
+        opacity: 0.13,
+        category: 'system',
+        labelPos: new THREE.Vector3(-12, 13, -10)
+      },
+      {
+        id: '51t6',
+        name: '51T6',
+        spec: '400 km range • 40,000 km alt (capped 700 km view) • dome',
+        shapeType: 'dome',
+        radiusUnits: 400 * RNG_SCALE,
+        heightUnits: MAX_ALT_Y * 0.92,
+        color: '#3949ab',
+        opacity: 0.08,
+        category: 'system',
+        labelPos: new THREE.Vector3(38, 118, -24)
+      },
+      {
+        id: 'aster1',
+        name: 'Aster Block 1',
+        spec: '120 km range • 20,000 m alt • wedge',
+        shapeType: 'wedge',
+        radiusUnits: Math.max(120 * RNG_SCALE, 17),
+        heightUnits: Math.max(20 * ALT_SCALE, 10.5),
+        color: '#2e7d32',
+        opacity: 0.14,
+        category: 'system',
+        labelPos: new THREE.Vector3(-16, 11, 14)
+      },
+      {
+        id: 'umkhonto2',
+        name: 'Umkhonto Block 2',
+        spec: '15,000 m range • 8,000 m alt • kill-zone ring',
+        shapeType: 'ring',
+        radiusUnits: 9.5,
+        heightUnits: Math.max(8 * ALT_SCALE, 3.2),
+        color: '#ef6c00',
+        opacity: 0.24,
+        category: 'system',
+        labelPos: new THREE.Vector3(8, 4.2, -7)
+      },
+      {
+        id: 'cobradane',
+        name: 'AN/FPS-108 Cobra Dane',
+        spec: '3,200 km range • long-range radar',
+        shapeType: 'dome',
+        radiusUnits: MAX_RNG_R,
+        heightUnits: MAX_ALT_Y * 0.72,
+        color: '#5e35b1',
+        opacity: 0.05,
+        category: 'radar',
+        labelPos: new THREE.Vector3(-76, 86, -54)
+      },
+      {
+        id: 'greenpine',
+        name: 'EL/M-2080 Green Pine',
+        spec: '900 km range • fire-control radar',
+        shapeType: 'dome',
+        radiusUnits: 900 * RNG_SCALE,
+        heightUnits: MAX_ALT_Y * 0.56,
+        color: '#0277bd',
+        opacity: 0.07,
+        category: 'radar',
+        labelPos: new THREE.Vector3(66, 68, 46)
+      },
+      {
+        id: 'tpq36',
+        name: 'AN/TPQ-36(V)10',
+        spec: '24,000 m range • counter-battery radar',
+        shapeType: 'dome',
+        radiusUnits: 12.2,
+        heightUnits: 6.5,
+        color: '#6d4c41',
+        opacity: 0.16,
+        category: 'radar',
+        labelPos: new THREE.Vector3(10, 7.2, 9)
+      }
+    ];
+
+    const systemTogglesEl = document.getElementById('system-toggles');
+    const radarTogglesEl = document.getElementById('radar-toggles');
+    const layerObjects = {};
+
+    defenseSystems.forEach((sys) => {
+      const obj = createEnvelopeMesh(sys);
+      scene.add(obj);
+      const lbl = addFloatingLabel(sys.name, sys.labelPos);
+      layerObjects[sys.id] = { group: obj, label: lbl };
+
+      const row = document.createElement('label');
+      row.className = 'layer-item';
+      row.innerHTML = `
+        <span class="layer-left">
+          <span class="swatch" style="background:${sys.color};"></span>
+          <span>
+            <span class="layer-name">${sys.name}</span>
+            <span class="layer-spec">${sys.spec}</span>
+          </span>
+        </span>
+        <input type="checkbox" checked data-layer-id="${sys.id}" />
+      `;
+
+      const cb = row.querySelector('input');
+      cb.addEventListener('change', () => {
+        obj.visible = cb.checked;
+        lbl.style.display = cb.checked ? 'block' : 'none';
+      });
+
+      if (sys.category === 'system') {
+        systemTogglesEl.appendChild(row);
+      } else {
+        radarTogglesEl.appendChild(row);
+      }
+    });
+
+    // Moving Threat Trajectories & Interceptors
+    const threatGroup = new THREE.Group();
+    scene.add(threatGroup);
+
+    const threatSpecs = [
+      {
+        name: 'Rezvan MRBM (Cluster)',
+        start: new THREE.Vector3(155, 1.5, -65),
+        apex: new THREE.Vector3(75, 108, -32),
+        end: new THREE.Vector3(0, 1.5, 0),
+        color: '#c62828',
+        phaseOffset: 0.0
+      },
+      {
+        name: 'Haj Qasem MRBM',
+        start: new THREE.Vector3(168, 1.5, 42),
+        apex: new THREE.Vector3(84, 92, 20),
+        end: new THREE.Vector3(0, 1.5, 0),
+        color: '#d84315',
+        phaseOffset: 0.22
+      },
+      {
+        name: '333mm Fajr-5 MLRS',
+        start: new THREE.Vector3(82, 1.5, -78),
+        apex: new THREE.Vector3(41, 24, -38),
+        end: new THREE.Vector3(0, 1.5, 0),
+        color: '#ad1457',
+        phaseOffset: 0.45
+      },
+      {
+        name: 'Paveh Cruise Missile',
+        start: new THREE.Vector3(148, 4.2, 84),
+        apex: new THREE.Vector3(74, 3.6, 42),
+        end: new THREE.Vector3(0, 2.5, 0),
+        color: '#b71c1c',
+        phaseOffset: 0.68
+      },
+      {
+        name: 'Fateh-110 SRBM',
+        start: new THREE.Vector3(112, 1.5, 12),
+        apex: new THREE.Vector3(56, 44, 6),
+        end: new THREE.Vector3(0, 1.5, 0),
+        color: '#e53935',
+        phaseOffset: 0.85
+      }
+    ];
+
+    const activeTracks = [];
+    const threatLabelEls = [];
+
+    threatSpecs.forEach((tr) => {
+      const curve = new THREE.CatmullRomCurve3([
+        tr.start,
+        tr.start.clone().lerp(tr.apex, 0.5).add(new THREE.Vector3(0, tr.apex.y * 0.25, 0)),
+        tr.apex,
+        tr.apex.clone().lerp(tr.end, 0.5).add(new THREE.Vector3(0, tr.apex.y * 0.12, 0)),
+        tr.end
+      ]);
+
+      const pts = curve.getPoints(60);
+      const pathLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: tr.color, transparent: true, opacity: 0.72 })
+      );
+      threatGroup.add(pathLine);
+
+      const missileMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(2.2, 12, 12),
+        new THREE.MeshBasicMaterial({ color: tr.color })
+      );
+      threatGroup.add(missileMesh);
+
+      const interceptorMesh = new THREE.Mesh(
+        new THREE.ConeGeometry(1.6, 4.2, 10),
+        new THREE.MeshBasicMaterial({ color: '#00695c' })
+      );
+      threatGroup.add(interceptorMesh);
+
+      const lbl = addFloatingLabel(tr.name, tr.apex.clone(), 'threat');
+      threatLabelEls.push(lbl);
+
+      activeTracks.push({
+        curve,
+        missileMesh,
+        interceptorMesh,
+        lbl,
+        phaseOffset: tr.phaseOffset,
+        origin: new THREE.Vector3(6, 2.5, -5)
+      });
+    });
+
+    // UI Controls
+    const menuBtn = document.getElementById('menu-btn');
+    const menuDrawer = document.getElementById('menu-drawer');
+    const pauseBtn = document.getElementById('pause-btn');
+    const resetCamBtn = document.getElementById('reset-cam-btn');
+    const threatsToggle = document.getElementById('toggle-threats');
+    const speedSlider = document.getElementById('speed-slider');
+    const speedVal = document.getElementById('speed-val');
+    const clockReadout = document.getElementById('clock-readout');
+
+    menuBtn.addEventListener('click', () => {
+      menuDrawer.classList.toggle('open');
+    });
+
+    let isPaused = false;
+    pauseBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+    });
+
+    resetCamBtn.addEventListener('click', () => {
+      camera.position.copy(defaultCamPos);
+      controls.target.copy(defaultTarget);
+      controls.update();
+    });
+
+    threatsToggle.addEventListener('change', () => {
+      threatGroup.visible = threatsToggle.checked;
+      threatLabelEls.forEach((el) => {
+        el.style.display = threatsToggle.checked ? 'block' : 'none';
+      });
+    });
+
+    speedSlider.addEventListener('input', () => {
+      speedVal.textContent = `${Number(speedSlider.value).toFixed(1)}x`;
+    });
+
+    // Resize Handling
+    window.addEventListener('resize', () => {
+      if (!container.clientWidth || !container.clientHeight) return;
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    // Animation Loop
+    let simTime = 0;
+    let lastTs = performance.now();
+    const tempV = new THREE.Vector3();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTs) / 1000, 0.05);
+      lastTs = now;
+
+      const speed = Number(speedSlider.value) || 1.0;
+      if (!isPaused) {
+        simTime += dt * speed * 0.11;
+      }
+
+      const secs = Math.floor(simTime * 60);
+      const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+      const ss = String(secs % 60).padStart(2, '0');
+      clockReadout.textContent = `Sim T+${mm}:${ss}`;
+
+      activeTracks.forEach((trk) => {
+        const t = (simTime + trk.phaseOffset) % 1;
+        const pos = trk.curve.getPointAt(t);
+        trk.missileMesh.position.copy(pos);
+
+        // Interceptor launches toward incoming target once t > 0.35
+        if (t > 0.35 && t < 0.88) {
+          const intT = (t - 0.35) / 0.53;
+          trk.interceptorMesh.visible = true;
+          trk.interceptorMesh.position.lerpVectors(trk.origin, pos, intT);
+          trk.interceptorMesh.lookAt(pos);
+          trk.interceptorMesh.rotateX(Math.PI / 2);
+        } else {
+          trk.interceptorMesh.visible = false;
+        }
+
+        trk.lbl.pos.copy(pos).add(new THREE.Vector3(0, 3.6, 0));
+      });
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      // Project 3D anchors to 2D screen overlay
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      labelAnchors.forEach(({ el, pos }) => {
+        if (el.style.display === 'none') return;
+        tempV.copy(pos).project(camera);
+        const visible = tempV.z < 1 && tempV.x >= -1.15 && tempV.x <= 1.15 && tempV.y >= -1.15 && tempV.y <= 1.15;
+        if (!visible) {
+          el.style.opacity = '0';
+          return;
+        }
+        el.style.opacity = '1';
+        const sx = (tempV.x * 0.5 + 0.5) * w;
+        const sy = (-tempV.y * 0.5 + 0.5) * h;
+        el.style.left = `${sx}px`;
+        el.style.top = `${sy}px`;
+      });
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
