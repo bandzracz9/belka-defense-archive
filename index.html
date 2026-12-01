@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Belka Defense Archive — Muscat vs. Bandar-e-Jask 3D</title>
+  <title>Layered defense, in 3D — Belka vs. Iran</title>
   <style>
     :root {
-      --bg: #070d17;
-      --panel: rgba(12, 20, 34, 0.88);
-      --panel-solid: #0d1626;
-      --border: rgba(130, 175, 225, 0.22);
-      --ink: #edf4fc;
-      --muted: #93abc7;
+      --bg: #070e1a;
+      --panel: rgba(11, 20, 35, 0.88);
+      --panel-solid: #0d182b;
+      --border: rgba(135, 180, 235, 0.25);
+      --ink: #f1f6fc;
+      --muted: #9ab2ce;
       --accent: #facc15;
       --belka: #38bdf8;
       --iran: #f97316;
@@ -30,7 +30,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 25%, #16263f 0%, #070d17 75%);
+      background: linear-gradient(180deg, #1b365d 0%, #0d1b30 48%, #070d18 100%);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       touch-action: none;
@@ -47,7 +47,8 @@
 
     body.clean-view .hud-top,
     body.clean-view .hud-bottom,
-    body.clean-view #drawer {
+    body.clean-view #drawer,
+    body.clean-view #calloutPill {
       opacity: 0;
       pointer-events: none;
     }
@@ -89,7 +90,7 @@
       background: var(--panel);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 10px;
       padding: 8px 12px;
       pointer-events: auto;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -104,7 +105,7 @@
     .title-main {
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       color: #ffffff;
     }
 
@@ -116,7 +117,7 @@
 
     .stats-strip {
       display: flex;
-      gap: 10px;
+      gap: 9px;
       margin-top: 5px;
       font-size: 10px;
       font-weight: 700;
@@ -128,8 +129,26 @@
     .c-kill { color: var(--kill); }
     .c-belka { color: var(--belka); }
 
+    #calloutPill {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      background: rgba(10, 18, 30, 0.86);
+      border: 1px solid rgba(148, 185, 230, 0.35);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
     button, select {
-      background: rgba(19, 31, 50, 0.94);
+      background: rgba(18, 30, 49, 0.94);
       color: var(--ink);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -151,17 +170,16 @@
       top: 64px;
       left: 10px;
       right: 10px;
-      max-width: 390px;
+      max-width: 395px;
       max-height: calc(100vh - 185px);
       overflow-y: auto;
       z-index: 20;
-      background: rgba(13, 22, 38, 0.95);
+      background: rgba(12, 21, 37, 0.96);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 13px;
       padding: 12px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
-      transition: opacity 0.2s ease;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
     }
 
     #drawer.open {
@@ -246,7 +264,7 @@
       background: var(--accent);
       color: #0b1220;
       border-color: var(--accent);
-      min-width: 60px;
+      min-width: 58px;
     }
 
     .phases {
@@ -268,7 +286,7 @@
 
     #scrubber {
       flex: 1;
-      min-width: 60px;
+      min-width: 55px;
       accent-color: var(--accent);
       height: 22px;
     }
@@ -285,13 +303,14 @@
 <body>
   <canvas id="canvas3d"></canvas>
   <button id="restoreHudBtn">Show HUD</button>
+  <div id="calloutPill">RV · 471 km · midcourse · intercept window active</div>
 
   <div class="hud-top">
     <div class="title-card">
       <div class="title-row">
         <div>
-          <div class="title-main">Layered defense, in 3D // Belka vs. Iran</div>
-          <div class="title-sub" id="waveSub">WAVE 1 OF 3 — IRAN OPENING SALVO</div>
+          <div class="title-main">Layered defense, in 3D</div>
+          <div class="title-sub" id="waveSub">Belka (Muscat) vs. Iran (Bandar-e-Jask) • Wave 1/3</div>
         </div>
         <button id="menuBtn">Menu</button>
       </div>
@@ -310,9 +329,9 @@
       <button data-cam="overview" class="cam-btn active">Overview</button>
       <button data-cam="muscat" class="cam-btn">Muscat</button>
       <button data-cam="jask" class="cam-btn">Bandar-e-Jask</button>
-      <button data-cam="wave1" class="cam-btn">KEI Kill</button>
-      <button data-cam="wave2" class="cam-btn">Air Duel</button>
-      <button data-cam="wave3" class="cam-btn">PrSM Strike</button>
+      <button data-cam="wave1" class="cam-btn">KEI kill</button>
+      <button data-cam="wave2" class="cam-btn">Air duel</button>
+      <button data-cam="wave3" class="cam-btn">PrSM strike</button>
     </div>
 
     <div class="follow-row">
@@ -335,19 +354,23 @@
 
     <div class="sec-title">Scene Layers</div>
     <label class="toggle-row">
-      <span>Altitude Rings (20–1000 km)</span>
+      <span>Altitude Tiers (20–150 km)</span>
       <input type="checkbox" id="chkRings" checked />
     </label>
     <label class="toggle-row">
-      <span>Belka Hardware (Muscat)</span>
+      <span>Radar / Engagement Cones</span>
+      <input type="checkbox" id="chkCones" checked />
+    </label>
+    <label class="toggle-row">
+      <span>Belka Forces (Muscat)</span>
       <input type="checkbox" id="chkBelka" checked />
     </label>
     <label class="toggle-row">
-      <span>Iran Hardware (Bandar-e-Jask)</span>
+      <span>Iran Forces (Bandar-e-Jask)</span>
       <input type="checkbox" id="chkIran" checked />
     </label>
     <label class="toggle-row">
-      <span>Trails & Engagement Arcs</span>
+      <span>Trails & Arcs</span>
       <input type="checkbox" id="chkTrails" checked />
     </label>
 
@@ -372,12 +395,12 @@
       <input type="range" id="scrubber" min="0" max="1000" value="180" />
       <select id="speedSelect">
         <option value="0.25">0.25×</option>
-        <option value="1" selected>1.0×</option>
-        <option value="2">2.0×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
       </select>
     </div>
     <div class="footer-note">
-      <span>Muscat, Oman (Belka) vs. Bandar-e-Jask (Iran) • Drag to orbit, pinch to zoom</span>
+      <span>Belka (Muscat) vs. Iran (Bandar-e-Jask) • Not to scale</span>
       <span id="pctReadout">T+18% // W1</span>
     </div>
   </div>
@@ -389,20 +412,21 @@
         t: 0.18,
         playing: true,
         speed: 1.0,
-        mode: "cinematic", // cinematic | turntable | 360 | free
+        mode: "cinematic",
         followId: "free",
         showRings: true,
+        showCones: true,
         showBelka: true,
         showIran: true,
         showTrails: true,
-        yaw: 0.42,
-        pitch: 0.56,
-        dist: 128,
-        target: { x: 0, y: 2, z: 0 }
+        yaw: 0.45,
+        pitch: 0.48,
+        dist: 122,
+        target: { x: 0, y: 6, z: 0 }
       };
 
       const SITES = [
-        // Belka (Muscat sector)
+        // Belka (Muscat, Oman)
         { id: "muscat-city", faction: "BELKA", kind: "city", name: "Muscat City", x: -42, z: 16 },
         { id: "muscat-port", faction: "BELKA", kind: "port", name: "Muscat Port", x: -48, z: 10 },
         { id: "muscat-air", faction: "BELKA", kind: "airbase", name: "Muscat Airbase", x: -35, z: 22 },
@@ -417,7 +441,7 @@
         { id: "belka-slrc", faction: "BELKA", kind: "arty", name: "SLRC Cannon", x: -46, z: 27 },
         { id: "belka-clubm", faction: "BELKA", kind: "arty", name: "Club-M 3M14E", x: -33, z: 28 },
 
-        // Iran (Bandar-e-Jask sector)
+        // Iran (Bandar-e-Jask & Mainland)
         { id: "jask-port", faction: "IRAN", kind: "port", name: "Bandar-e-Jask Port", x: 40, z: -12 },
         { id: "jask-air", faction: "IRAN", kind: "airbase", name: "Jask Airfield", x: 34, z: -20 },
         { id: "iran-bunker", faction: "IRAN", kind: "cmd", name: "Underground Base", x: 48, z: -22 },
@@ -432,17 +456,17 @@
 
       const EVENTS = [
         { id: "w1-zolf", wave: 1, faction: "IRAN", kind: "missile", name: "Zolfaghar SRBM", from: { x: 45, y: 1.5, z: -8 }, to: { x: -48, y: 1, z: 10 }, arc: 22, start: 0.02, end: 0.24, intAt: 0.16, intFrom: { x: -38, y: 1.5, z: 11 }, intName: "9M317M", outcome: "INT" },
-        { id: "w1-soumar", wave: 1, faction: "IRAN", kind: "missile", name: "Soumar Cruise", from: { x: 37, y: 1.2, z: -6 }, to: { x: -35, y: 1, z: 22 }, arc: 3.5, start: 0.06, end: 0.30, intAt: 0.22, intFrom: { x: -31, y: 1.5, z: 15 }, intName: "Pilica+ CAMM-ER", outcome: "INT" },
-        { id: "w1-fattah", wave: 1, faction: "IRAN", kind: "missile", name: "Fattah-1 (Mach 15)", from: { x: 52, y: 1.5, z: -19 }, to: { x: -44, y: 1, z: 23 }, arc: 34, start: 0.10, end: 0.33, intAt: 0.24, intFrom: { x: -50, y: 1.5, z: 18 }, intName: "Northrop KEI", outcome: "INT" },
+        { id: "w1-soumar", wave: 1, faction: "IRAN", kind: "missile", name: "Soumar Cruise", from: { x: 37, y: 1.2, z: -6 }, to: { x: -35, y: 1, z: 22 }, arc: 4.5, start: 0.06, end: 0.30, intAt: 0.22, intFrom: { x: -31, y: 1.5, z: 15 }, intName: "Pilica+ CAMM-ER", outcome: "INT" },
+        { id: "w1-fattah", wave: 1, faction: "IRAN", kind: "missile", name: "Fattah-1 RV", from: { x: 52, y: 1.5, z: -19 }, to: { x: -44, y: 1, z: 23 }, arc: 36, start: 0.10, end: 0.33, intAt: 0.24, intFrom: { x: -50, y: 1.5, z: 18 }, intName: "Northrop KEI", outcome: "INT" },
 
-        { id: "w2-su24", wave: 2, faction: "IRAN", kind: "jet", name: "Su-24M + Kh-23M", from: { x: 34, y: 10, z: -20 }, to: { x: -42, y: 9, z: 16 }, arc: 2, start: 0.35, end: 0.56, intAt: 0.47, intFrom: { x: -35, y: 9.5, z: 22 }, intName: "Draken AIM-9M", outcome: "INT" },
-        { id: "w2-es3a", wave: 2, faction: "BELKA", kind: "jet", name: "ES-3A + AGM-84E", from: { x: -35, y: 11, z: 22 }, to: { x: 30, y: 1.5, z: -10 }, arc: 4, start: 0.40, end: 0.62, intAt: null, intFrom: null, intName: null, outcome: "HIT" },
-        { id: "w2-f117", wave: 2, faction: "BELKA", kind: "jet", name: "F-117A + GBU-27", from: { x: -44, y: 12.5, z: 23 }, to: { x: 43, y: 1.5, z: -27 }, arc: 3, start: 0.46, end: 0.67, intAt: null, intFrom: null, intName: null, outcome: "HIT" },
+        { id: "w2-su24", wave: 2, faction: "IRAN", kind: "jet", name: "Su-24M + Kh-23M", from: { x: 34, y: 11, z: -20 }, to: { x: -42, y: 10, z: 16 }, arc: 2, start: 0.35, end: 0.56, intAt: 0.47, intFrom: { x: -35, y: 10.5, z: 22 }, intName: "Draken AIM-9M", outcome: "INT" },
+        { id: "w2-es3a", wave: 2, faction: "BELKA", kind: "jet", name: "ES-3A + AGM-84E", from: { x: -35, y: 12, z: 22 }, to: { x: 30, y: 1.5, z: -10 }, arc: 4, start: 0.40, end: 0.62, intAt: null, intFrom: null, intName: null, outcome: "HIT" },
+        { id: "w2-f117", wave: 2, faction: "BELKA", kind: "jet", name: "F-117A + GBU-27", from: { x: -44, y: 13.5, z: 23 }, to: { x: 43, y: 1.5, z: -27 }, arc: 3, start: 0.46, end: 0.67, intAt: null, intFrom: null, intName: null, outcome: "HIT" },
 
-        { id: "w3-prsm", wave: 3, faction: "BELKA", kind: "missile", name: "PrSM (500km)", from: { x: -36, y: 1.5, z: 26 }, to: { x: 34, y: 1, z: -20 }, arc: 21, start: 0.69, end: 0.88, intAt: null, intFrom: null, intName: null, outcome: "HIT" },
-        { id: "w3-nlos", wave: 3, faction: "BELKA", kind: "missile", name: "NLOS-LS LAM", from: { x: -29, y: 1.5, z: 21 }, to: { x: 26, y: 1, z: -17 }, arc: 10, start: 0.72, end: 0.90, intAt: null, intFrom: null, intName: null, outcome: "HIT" },
-        { id: "w3-48n6dm", wave: 3, faction: "BELKA", kind: "missile", name: "48N6DM TBM", from: { x: -41, y: 1.5, z: 28 }, to: { x: 48, y: 1, z: -22 }, arc: 28, start: 0.75, end: 0.95, intAt: null, intFrom: null, intName: null, outcome: "HIT" },
-        { id: "w3-slrc", wave: 3, faction: "BELKA", kind: "counter", name: "SLRC HVP (1800km)", from: { x: -46, y: 1.5, z: 27 }, to: { x: 54, y: 1, z: -14 }, arc: 17, start: 0.78, end: 0.97, intAt: null, intFrom: null, intName: null, outcome: "COUNTER" },
+        { id: "w3-prsm", wave: 3, faction: "BELKA", kind: "missile", name: "PrSM (500km)", from: { x: -36, y: 1.5, z: 26 }, to: { x: 34, y: 1, z: -20 }, arc: 22, start: 0.69, end: 0.88, intAt: null, intFrom: null, intName: null, outcome: "HIT" },
+        { id: "w3-nlos", wave: 3, faction: "BELKA", kind: "missile", name: "NLOS-LS LAM", from: { x: -29, y: 1.5, z: 21 }, to: { x: 26, y: 1, z: -17 }, arc: 11, start: 0.72, end: 0.90, intAt: null, intFrom: null, intName: null, outcome: "HIT" },
+        { id: "w3-48n6dm", wave: 3, faction: "BELKA", kind: "missile", name: "48N6DM TBM", from: { x: -41, y: 1.5, z: 28 }, to: { x: 48, y: 1, z: -22 }, arc: 30, start: 0.75, end: 0.95, intAt: null, intFrom: null, intName: null, outcome: "HIT" },
+        { id: "w3-slrc", wave: 3, faction: "BELKA", kind: "counter", name: "SLRC HVP (1800km)", from: { x: -46, y: 1.5, z: 27 }, to: { x: 54, y: 1, z: -14 }, arc: 18, start: 0.78, end: 0.97, intAt: null, intFrom: null, intName: null, outcome: "COUNTER" },
         { id: "w3-clubm", wave: 3, faction: "BELKA", kind: "counter", name: "Club-M 3M14E", from: { x: -33, y: 1.5, z: 28 }, to: { x: 45, y: 1, z: -8 }, arc: 9, start: 0.81, end: 0.99, intAt: null, intFrom: null, intName: null, outcome: "COUNTER" }
       ];
 
@@ -480,76 +504,103 @@
         };
       }
 
-      // Three.js Setup
       const canvas = document.getElementById("canvas3d");
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.2;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0b1526);
-      scene.fog = new THREE.FogExp2(0x0b1526, 0.0036);
+      scene.fog = new THREE.FogExp2(0x0d1b30, 0.003);
 
-      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 600);
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 650);
 
-      // Lights
-      scene.add(new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 1.35));
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.65);
-      dirLight.position.set(45, 85, 40);
-      scene.add(dirLight);
+      scene.add(new THREE.HemisphereLight(0xa5d8ff, 0x1b2b44, 1.45));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+      keyLight.position.set(50, 90, 45);
+      scene.add(keyLight);
 
-      // Sea & Landmasses
+      // Sea & Coastal Landmasses
       const seaMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(150, 96, 32, 32),
-        new THREE.MeshStandardMaterial({ color: 0x123254, roughness: 0.45, metalness: 0.25 })
+        new THREE.PlaneGeometry(165, 105, 36, 36),
+        new THREE.MeshStandardMaterial({ color: 0x163c63, roughness: 0.38, metalness: 0.3 })
       );
       seaMesh.rotation.x = -Math.PI / 2;
       scene.add(seaMesh);
 
-      const gridHelper = new THREE.GridHelper(140, 28, 0x38bdf8, 0x1e3a5f);
-      gridHelper.position.y = 0.06;
-      gridHelper.material.opacity = 0.28;
-      gridHelper.material.transparent = true;
-      scene.add(gridHelper);
+      const grid = new THREE.GridHelper(150, 30, 0x38bdf8, 0x23456b);
+      grid.position.y = 0.06;
+      grid.material.opacity = 0.25;
+      grid.material.transparent = true;
+      scene.add(grid);
 
-      // Muscat landmass (SW)
       const muscatLand = new THREE.Mesh(
-        new THREE.BoxGeometry(46, 1.1, 34),
-        new THREE.MeshStandardMaterial({ color: 0x26443a, roughness: 0.85 })
+        new THREE.BoxGeometry(48, 1.2, 36),
+        new THREE.MeshStandardMaterial({ color: 0x2c4e3e, roughness: 0.85 })
       );
-      muscatLand.position.set(-43, 0.45, 21);
+      muscatLand.position.set(-43, 0.5, 21);
       scene.add(muscatLand);
 
-      // Bandar-e-Jask landmass (NE)
       const jaskLand = new THREE.Mesh(
-        new THREE.BoxGeometry(46, 1.1, 34),
-        new THREE.MeshStandardMaterial({ color: 0x4b3828, roughness: 0.85 })
+        new THREE.BoxGeometry(48, 1.2, 36),
+        new THREE.MeshStandardMaterial({ color: 0x56402c, roughness: 0.85 })
       );
-      jaskLand.position.set(43, 0.45, -21);
+      jaskLand.position.set(43, 0.5, -21);
       scene.add(jaskLand);
 
-      // Layered Altitude Rings (like vlo225 20km / 150km / 500km / 1000km domes)
-      const ringsGroup = new THREE.Group();
-      const ringSpecs = [
-        { r: 22, y: 4, col: 0x22c55e },
-        { r: 34, y: 12, col: 0xeab308 },
-        { r: 46, y: 22, col: 0x38bdf8 },
-        { r: 58, y: 33, col: 0xa855f7 }
+      // Layered Altitude Tiers (20 km / 40 km / 100 km / 150 km style domes & rings)
+      const tiersGroup = new THREE.Group();
+      const tierSpecs = [
+        { y: 5, r: 22, col: 0x22c55e, op: 0.14 },
+        { y: 12, r: 29, col: 0xeab308, op: 0.12 },
+        { y: 21, r: 36, col: 0x38bdf8, op: 0.11 },
+        { y: 31, r: 44, col: 0xa855f7, op: 0.10 }
       ];
-      ringSpecs.forEach((sp) => {
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(sp.r - 0.35, sp.r, 64),
-          new THREE.MeshBasicMaterial({ color: sp.col, side: THREE.DoubleSide, transparent: true, opacity: 0.42 })
+      tierSpecs.forEach((ts) => {
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(ts.r, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.42),
+          new THREE.MeshBasicMaterial({ color: ts.col, wireframe: true, transparent: true, opacity: ts.op })
         );
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.set(0, sp.y, 0);
-        ringsGroup.add(ring);
-      });
-      scene.add(ringsGroup);
+        dome.position.set(-38, 0.5, 18);
+        tiersGroup.add(dome);
 
-      // Build 3D Site Hardware (Launchers, Radars, SAMs, Bases, Ports, Cities)
+        const planeRing = new THREE.Mesh(
+          new THREE.RingGeometry(ts.r - 0.3, ts.r, 56),
+          new THREE.MeshBasicMaterial({ color: ts.col, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+        );
+        planeRing.rotation.x = -Math.PI / 2;
+        planeRing.position.set(-38, ts.y, 18);
+        tiersGroup.add(planeRing);
+      });
+      scene.add(tiersGroup);
+
+      // Volumetric Sensor / Engagement Cones
+      const conesGroup = new THREE.Group();
+      function makeCone(x, y, z, tx, ty, tz, col) {
+        const start = new THREE.Vector3(x, y, z);
+        const end = new THREE.Vector3(tx, ty, tz);
+        const dir = new THREE.Vector3().subVectors(end, start);
+        const len = dir.length();
+        const geo = new THREE.ConeGeometry(7.5, len, 20, 1, true);
+        const mat = new THREE.MeshBasicMaterial({
+          color: col,
+          transparent: true,
+          opacity: 0.12,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const cone = new THREE.Mesh(geo, mat);
+        cone.position.copy(start).addScaledVector(dir, 0.5);
+        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        conesGroup.add(cone);
+      }
+      makeCone(-38, 2, 11, -10, 26, 2, 0x38bdf8);
+      makeCone(-50, 2, 18, 5, 34, -4, 0x60a5fa);
+      makeCone(30, 2, -10, 4, 24, 6, 0xf97316);
+      scene.add(conesGroup);
+
+      // 3D Hardware Meshes
       const belkaGroup = new THREE.Group();
       const iranGroup = new THREE.Group();
       const radarDishes = [];
@@ -562,51 +613,42 @@
         g.position.set(site.x, 1.0, site.z);
 
         if (site.kind === "tel" || site.kind === "arty" || site.kind === "kei") {
-          // Multi-axle TEL chassis
           const chassis = new THREE.Mesh(
-            new THREE.BoxGeometry(4.6, 1.2, 2.0),
-            new THREE.MeshStandardMaterial({ color: mainCol, roughness: 0.4, metalness: 0.4 })
+            new THREE.BoxGeometry(4.8, 1.25, 2.1),
+            new THREE.MeshStandardMaterial({ color: mainCol, roughness: 0.4, metalness: 0.45 })
           );
           chassis.position.y = 0.7;
           g.add(chassis);
 
-          // Cab
           const cab = new THREE.Mesh(
-            new THREE.BoxGeometry(1.3, 1.3, 1.9),
+            new THREE.BoxGeometry(1.35, 1.35, 1.95),
             new THREE.MeshStandardMaterial({ color: darkCol, roughness: 0.5 })
           );
-          cab.position.set(isBelka ? 1.8 : -1.8, 1.1, 0);
+          cab.position.set(isBelka ? 1.85 : -1.85, 1.15, 0);
           g.add(cab);
 
-          // Elevating missile canister / barrel
           const pod = new THREE.Mesh(
-            new THREE.BoxGeometry(4.8, 0.95, 1.25),
-            new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3, metalness: 0.6 })
+            new THREE.BoxGeometry(5.0, 1.0, 1.3),
+            new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.28, metalness: 0.65 })
           );
-          pod.position.set(isBelka ? -0.3 : 0.3, 1.9, 0);
-          pod.rotation.z = isBelka ? 0.34 : -0.34;
+          pod.position.set(isBelka ? -0.35 : 0.35, 1.95, 0);
+          pod.rotation.z = isBelka ? 0.36 : -0.36;
           g.add(pod);
         } else if (site.kind === "sam" || site.kind === "radar") {
           const base = new THREE.Mesh(
-            new THREE.CylinderGeometry(1.8, 2.1, 1.2, 12),
+            new THREE.CylinderGeometry(1.8, 2.2, 1.2, 14),
             new THREE.MeshStandardMaterial({ color: darkCol, roughness: 0.5 })
           );
           base.position.y = 0.6;
           g.add(base);
 
           const dish = new THREE.Mesh(
-            new THREE.BoxGeometry(2.6, 1.6, 0.35),
-            new THREE.MeshStandardMaterial({ color: mainCol, emissive: mainCol, emissiveIntensity: 0.35 })
+            new THREE.BoxGeometry(2.8, 1.7, 0.38),
+            new THREE.MeshStandardMaterial({ color: mainCol, emissive: mainCol, emissiveIntensity: 0.4 })
           );
-          dish.position.y = 2.0;
+          dish.position.y = 2.1;
           g.add(dish);
           radarDishes.push(dish);
-
-          const dome = new THREE.Mesh(
-            new THREE.SphereGeometry(12, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-            new THREE.MeshBasicMaterial({ color: mainCol, wireframe: true, transparent: true, opacity: 0.14 })
-          );
-          g.add(dome);
         } else if (site.kind === "airbase") {
           const runway = new THREE.Mesh(
             new THREE.BoxGeometry(10.5, 0.25, 2.6),
@@ -616,7 +658,7 @@
           g.add(runway);
 
           const hangar = new THREE.Mesh(
-            new THREE.BoxGeometry(3.4, 1.8, 2.6),
+            new THREE.BoxGeometry(3.5, 1.8, 2.6),
             new THREE.MeshStandardMaterial({ color: mainCol, roughness: 0.5 })
           );
           hangar.position.set(-2.2, 1.0, -2.6);
@@ -636,22 +678,20 @@
           crane.position.set(-1.5, 2.1, 0);
           g.add(crane);
         } else {
-          // City / Command / Silo towers
           const b1 = new THREE.Mesh(
-            new THREE.BoxGeometry(2.4, 4.2, 2.4),
+            new THREE.BoxGeometry(2.4, 4.4, 2.4),
             new THREE.MeshStandardMaterial({ color: mainCol, roughness: 0.45 })
           );
-          b1.position.set(-1.4, 2.1, -1.0);
+          b1.position.set(-1.4, 2.2, -1.0);
           g.add(b1);
 
           const b2 = new THREE.Mesh(
-            new THREE.BoxGeometry(2.6, 5.4, 2.6),
+            new THREE.BoxGeometry(2.6, 5.6, 2.6),
             new THREE.MeshStandardMaterial({ color: darkCol, roughness: 0.45 })
           );
-          b2.position.set(1.5, 2.7, 1.1);
+          b2.position.set(1.5, 2.8, 1.1);
           g.add(b2);
         }
-
         return g;
       }
 
@@ -663,45 +703,59 @@
       scene.add(belkaGroup);
       scene.add(iranGroup);
 
-      // Dynamic Event Meshes (Missiles, Fighter Jets, Interceptors, Trails, Explosions)
+      // Detailed 3D Missile / RV / Jet Meshes
       const eventVisuals = EVENTS.map((ev) => {
         const isBelka = ev.faction === "BELKA";
         const col = isBelka ? 0x38bdf8 : 0xf97316;
 
-        // Actor mesh (Jet or Missile)
         const actor = new THREE.Group();
         if (ev.kind === "jet") {
+          const fuse = new THREE.Mesh(
+            new THREE.ConeGeometry(0.85, 3.8, 6),
+            new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45 })
+          );
+          fuse.rotation.x = Math.PI / 2;
+          actor.add(fuse);
+
+          const wing = new THREE.Mesh(
+            new THREE.BoxGeometry(4.6, 0.16, 1.35),
+            new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
+          );
+          actor.add(wing);
+        } else {
+          // 3D missile body + nose cone + tail fins
           const body = new THREE.Mesh(
-            new THREE.ConeGeometry(0.8, 3.6, 6),
-            new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.4 })
+            new THREE.CylinderGeometry(0.45, 0.55, 2.8, 10),
+            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
           );
           body.rotation.x = Math.PI / 2;
           actor.add(body);
 
-          const wings = new THREE.Mesh(
-            new THREE.BoxGeometry(4.4, 0.15, 1.3),
-            new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
+          const nose = new THREE.Mesh(
+            new THREE.ConeGeometry(0.46, 1.2, 10),
+            new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.5 })
           );
-          actor.add(wings);
-        } else {
-          const warhead = new THREE.Mesh(
-            new THREE.SphereGeometry(0.65, 10, 10),
-            new THREE.MeshBasicMaterial({ color: isBelka ? 0x7dd3fc : 0xfdba74 })
+          nose.rotation.x = Math.PI / 2;
+          nose.position.z = 2.0;
+          actor.add(nose);
+
+          const fins = new THREE.Mesh(
+            new THREE.BoxGeometry(1.6, 0.1, 0.6),
+            new THREE.MeshStandardMaterial({ color: 0x64748b })
           );
-          actor.add(warhead);
+          fins.position.z = -1.1;
+          actor.add(fins);
         }
         actor.visible = false;
         scene.add(actor);
 
-        // Interceptor dot
         const interceptor = new THREE.Mesh(
-          new THREE.SphereGeometry(0.55, 8, 8),
+          new THREE.ConeGeometry(0.55, 2.2, 8),
           new THREE.MeshBasicMaterial({ color: 0xfacc15 })
         );
         interceptor.visible = false;
         scene.add(interceptor);
 
-        // Trajectory line
         const pts = [];
         for (let i = 0; i <= 32; i++) {
           const u = i / 32;
@@ -710,33 +764,32 @@
           const y = ev.from.y + (ev.to.y - ev.from.y) * u + (ev.kind === "jet" ? 0 : Math.sin(u * Math.PI) * ev.arc);
           pts.push(new THREE.Vector3(x, y, z));
         }
-        const trailGeo = new THREE.BufferGeometry().setFromPoints(pts);
         const trailLine = new THREE.Line(
-          trailGeo,
-          new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.65 })
+          new THREE.BufferGeometry().setFromPoints(pts),
+          new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.68 })
         );
         scene.add(trailLine);
 
-        // Explosion burst sphere
         const burst = new THREE.Mesh(
-          new THREE.SphereGeometry(2.6, 14, 14),
+          new THREE.SphereGeometry(3.2, 16, 16),
           new THREE.MeshBasicMaterial({
             color: ev.outcome === "INT" ? 0x22c55e : 0xef4444,
             wireframe: true,
             transparent: true,
-            opacity: 0.9
+            opacity: 0.92
           })
         );
         burst.visible = false;
         scene.add(burst);
 
-        return { ev, actor, interceptor, trailLine, burst, currentPos: new THREE.Vector3() };
+        return { ev, actor, interceptor, trailLine, burst };
       });
 
-      // UI Controls
+      // UI & Camera Controls
       const drawer = document.getElementById("drawer");
       const scrubber = document.getElementById("scrubber");
       const playBtn = document.getElementById("playBtn");
+      const calloutPill = document.getElementById("calloutPill");
 
       document.getElementById("menuBtn").addEventListener("click", () => drawer.classList.toggle("open"));
       document.getElementById("btnCloseMenu").addEventListener("click", () => drawer.classList.remove("open"));
@@ -773,12 +826,12 @@
           state.followId = "free";
           document.getElementById("followSelect").value = "free";
           const c = btn.dataset.cam;
-          if (c === "overview") { state.target = { x: 0, y: 2, z: 0 }; state.dist = 128; state.yaw = 0.42; state.pitch = 0.56; }
-          if (c === "muscat") { state.target = { x: -39, y: 2, z: 18 }; state.dist = 46; state.yaw = 0.55; state.pitch = 0.5; }
-          if (c === "jask") { state.target = { x: 41, y: 2, z: -16 }; state.dist = 48; state.yaw = -0.55; state.pitch = 0.5; }
-          if (c === "wave1") { state.t = 0.22; state.target = { x: -35, y: 12, z: 15 }; state.dist = 54; }
-          if (c === "wave2") { state.t = 0.46; state.target = { x: 0, y: 10, z: 0 }; state.dist = 72; }
-          if (c === "wave3") { state.t = 0.82; state.target = { x: 38, y: 6, z: -16 }; state.dist = 56; }
+          if (c === "overview") { state.target = { x: 0, y: 6, z: 0 }; state.dist = 122; state.yaw = 0.45; state.pitch = 0.48; }
+          if (c === "muscat") { state.target = { x: -38, y: 8, z: 18 }; state.dist = 48; state.yaw = 0.55; state.pitch = 0.42; }
+          if (c === "jask") { state.target = { x: 41, y: 5, z: -16 }; state.dist = 48; state.yaw = -0.55; state.pitch = 0.45; }
+          if (c === "wave1") { state.t = 0.22; state.target = { x: -24, y: 14, z: 10 }; state.dist = 56; }
+          if (c === "wave2") { state.t = 0.46; state.target = { x: 0, y: 11, z: 0 }; state.dist = 72; }
+          if (c === "wave3") { state.t = 0.82; state.target = { x: 34, y: 8, z: -16 }; state.dist = 58; }
         });
       });
 
@@ -794,18 +847,18 @@
       document.getElementById("btnReset").addEventListener("click", () => {
         setModeBtn("btnCinematic", "cinematic");
         state.followId = "free";
-        state.target = { x: 0, y: 2, z: 0 };
-        state.dist = 128;
-        state.yaw = 0.42;
-        state.pitch = 0.56;
+        state.target = { x: 0, y: 6, z: 0 };
+        state.dist = 122;
+        state.yaw = 0.45;
+        state.pitch = 0.48;
       });
 
       document.getElementById("chkRings").addEventListener("change", (e) => { state.showRings = e.target.checked; });
+      document.getElementById("chkCones").addEventListener("change", (e) => { state.showCones = e.target.checked; });
       document.getElementById("chkBelka").addEventListener("change", (e) => { state.showBelka = e.target.checked; });
       document.getElementById("chkIran").addEventListener("change", (e) => { state.showIran = e.target.checked; });
       document.getElementById("chkTrails").addEventListener("change", (e) => { state.showTrails = e.target.checked; });
 
-      // Orbit & Pinch Touch Controls
       let dragging = false;
       let prevX = 0;
       let prevY = 0;
@@ -821,7 +874,7 @@
       window.addEventListener("pointermove", (e) => {
         if (!dragging) return;
         state.yaw -= (e.clientX - prevX) * 0.008;
-        state.pitch = Math.max(0.16, Math.min(1.38, state.pitch + (e.clientY - prevY) * 0.007));
+        state.pitch = Math.max(0.14, Math.min(1.35, state.pitch + (e.clientY - prevY) * 0.007));
         prevX = e.clientX;
         prevY = e.clientY;
       });
@@ -872,12 +925,14 @@
         if (state.mode === "turntable") state.yaw += dt * 0.25;
         if (state.mode === "360") state.yaw += dt * 0.55;
 
-        ringsGroup.visible = state.showRings;
+        tiersGroup.visible = state.showRings;
+        conesGroup.visible = state.showCones;
         belkaGroup.visible = state.showBelka;
         iranGroup.visible = state.showIran;
         radarDishes.forEach((d) => { d.rotation.y += dt * 2.1; });
 
         let active = 0, intercepts = 0, hits = 0, counter = 0;
+        let activeLabel = null;
         const logs = [];
 
         eventVisuals.forEach((v) => {
@@ -892,14 +947,16 @@
           if (r.status === "ACTIVE") {
             active++;
             v.actor.position.set(r.x, r.y, r.z);
-            v.currentPos.set(r.x, r.y, r.z);
-            if (v.ev.kind === "jet") {
-              v.actor.lookAt(v.ev.to.x, v.ev.to.y, v.ev.to.z);
+            v.actor.lookAt(v.ev.to.x, v.ev.to.y, v.ev.to.z);
+            if (!activeLabel) {
+              const altKm = Math.max(1, Math.round(r.y * 12));
+              activeLabel = `${v.ev.name} · alt ${altKm} km · ${v.ev.faction}`;
             }
           }
 
           if (r.intPos) {
             v.interceptor.position.set(r.intPos.x, r.intPos.y, r.intPos.z);
+            v.interceptor.lookAt(r.x, r.y, r.z);
           }
 
           if (r.burst && r.burstPos) {
@@ -926,14 +983,14 @@
           }
         });
 
-        // Camera positioning
+        calloutPill.textContent = activeLabel || "Muscat (Belka) vs. Bandar-e-Jask (Iran) · Layered defense";
+
         const cx = state.target.x + Math.sin(state.yaw) * Math.cos(state.pitch) * state.dist;
         const cy = state.target.y + Math.sin(state.pitch) * state.dist;
         const cz = state.target.z + Math.cos(state.yaw) * Math.cos(state.pitch) * state.dist;
         camera.position.set(cx, cy, cz);
         camera.lookAt(state.target.x, state.target.y, state.target.z);
 
-        // HUD sync
         const wave = state.t < 0.34 ? 1 : state.t < 0.68 ? 2 : 3;
         const mod = (state.t * 3) % 1;
         const phase = mod < 0.25 ? "DETECT" : mod < 0.52 ? "TRACK" : mod < 0.78 ? "ENGAGE" : "KILL";
@@ -941,9 +998,9 @@
         scrubber.value = Math.round(state.t * 1000);
         document.getElementById("pctReadout").textContent = `T+${Math.round(state.t * 100)}% // W${wave}`;
         document.getElementById("waveSub").textContent =
-          wave === 1 ? "WAVE 1 OF 3 — IRAN SALVO & BELKA INTERCEPTS" :
-          wave === 2 ? "WAVE 2 OF 3 — AIR & SEAD/CAP ENGAGEMENT" :
-          "WAVE 3 OF 3 — BELKA STRIKE & COUNTER-BATTERY";
+          wave === 1 ? "Wave 1/3 — Iran Salvo & Belka Intercepts" :
+          wave === 2 ? "Wave 2/3 — Air & SEAD/CAP Duel" :
+          "Wave 3/3 — Belka Strike & Counter-Battery";
 
         document.getElementById("stActive").textContent = `ACTIVE: ${active}`;
         document.getElementById("stInt").textContent = `INTERCEPTS: ${intercepts}`;
