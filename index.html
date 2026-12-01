@@ -29,7 +29,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #132847;
+      background: #1b3b66;
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       touch-action: none;
@@ -57,30 +57,22 @@
     .scene-tag {
       position: absolute;
       transform: translate(-50%, -50%);
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.75);
       white-space: nowrap;
     }
 
-    .scene-tag.unit-tag {
-      background: rgba(9, 17, 30, 0.78);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      border-radius: 5px;
-      padding: 1px 5px;
-      font-size: 9px;
-      color: #bae6fd;
-    }
-
-    .scene-tag.unit-tag.iran {
-      border-color: rgba(249, 115, 22, 0.45);
-      color: #fed7aa;
+    .scene-tag.tier-col {
+      transform: translate(-100%, -50%);
+      color: #e2e8f0;
+      font-size: 10px;
     }
 
     .scene-tag.telem-tag {
-      background: rgba(10, 18, 32, 0.86);
-      border: 1px solid rgba(250, 204, 21, 0.5);
+      background: rgba(9, 17, 30, 0.84);
+      border: 1px solid rgba(165, 205, 250, 0.42);
       border-radius: 6px;
       padding: 2px 6px;
       font-size: 9.5px;
@@ -168,7 +160,7 @@
 
     .zulu-clock {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--accent);
       background: rgba(250, 204, 21, 0.12);
@@ -239,8 +231,8 @@
       top: 66px;
       left: 10px;
       right: 10px;
-      max-width: 410px;
-      max-height: calc(100vh - 215px);
+      max-width: 415px;
+      max-height: calc(100vh - 218px);
       overflow-y: auto;
       z-index: 20;
       background: rgba(11, 20, 36, 0.97);
@@ -348,7 +340,7 @@
     .sketchfab-embed-wrapper iframe {
       display: block;
       width: 100%;
-      height: 195px;
+      height: 190px;
     }
 
     .embed-caption {
@@ -363,8 +355,39 @@
       text-decoration: none;
     }
 
+    .note-box {
+      font-size: 10px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      background: var(--panel-sub);
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-top: 6px;
+    }
+
+    .note-italic {
+      font-style: italic;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .src-list {
+      margin: 4px 0 8px 16px;
+      padding: 0;
+    }
+
+    .src-list li {
+      margin-bottom: 3px;
+    }
+
+    .key-date-year {
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
     .log-box {
-      max-height: 92px;
+      max-height: 88px;
       overflow-y: auto;
       font-size: 10px;
       color: #cbd5e1;
@@ -407,7 +430,7 @@
 
     .swimlanes {
       position: relative;
-      height: 22px;
+      height: 20px;
       background: rgba(8, 15, 28, 0.75);
       border-radius: 5px;
       margin-bottom: 6px;
@@ -419,7 +442,7 @@
       position: absolute;
       height: 4px;
       border-radius: 2px;
-      opacity: 0.85;
+      opacity: 0.88;
     }
 
     .lane-cursor {
@@ -464,14 +487,14 @@
   <canvas id="canvas3d"></canvas>
   <div id="labelsLayer"></div>
   <button id="restoreHudBtn">Show HUD</button>
-  <div id="liveBadge">4D Kinematics & Attrition Active</div>
+  <div id="liveBadge">4D Kinematics &amp; Tiered Engagement Active</div>
 
   <div class="hud-top">
     <div class="header-box">
       <div class="header-top">
         <div>
           <div class="header-title"><span class="badge-4d">4D</span> Battle-Management Replay</div>
-          <div class="header-sub" id="waveSub">Belka (Muscat) vs. Iran (Bandar-e-Jask) • Phase 1</div>
+          <div class="header-sub" id="waveSub">Belka (Muscat) vs. Iran (Bandar-e-Jask) • Wave 1/3</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <span class="zulu-clock" id="zuluClock">02:05:24Z</span>
@@ -489,17 +512,17 @@
 
   <div id="drawer">
     <div class="drawer-head">
-      <div class="drawer-title">4D Replay Controls</div>
+      <div class="drawer-title">4D Replay &amp; Archive Notes</div>
       <button id="btnHideDrawer">Hide</button>
     </div>
 
-    <button class="sec-btn" data-sec="secCam">▾ Camera & Unit Follow</button>
+    <button class="sec-btn" data-sec="secCam">▾ Camera &amp; Unit Follow</button>
     <div class="sec-panel open" id="secCam">
       <div class="grid-3">
         <button data-cam="overview" class="cam-btn active">Overview</button>
         <button data-cam="muscat" class="cam-btn">Belka Sector</button>
         <button data-cam="jask" class="cam-btn">Jask Sector</button>
-        <button data-cam="scoot" class="cam-btn">Shoot & Scoot</button>
+        <button data-cam="scoot" class="cam-btn">Shoot &amp; Scoot</button>
         <button data-cam="wave2" class="cam-btn">Upper Tier</button>
         <button data-cam="strike" class="cam-btn">Counter-Strike</button>
       </div>
@@ -507,9 +530,9 @@
         <span style="color:var(--muted);font-weight:700;">Track Unit</span>
         <select id="followSelect">
           <option value="free">Free camera</option>
-          <option value="belka-humvee">Belka Humvee AD (Moving)</option>
-          <option value="belka-clubm">Belka Club-M TEL (Moving)</option>
-          <option value="iran-zolfaghar">Iran Zolfaghar TEL (Scooting)</option>
+          <option value="belka-humvee">Belka Humvee AD</option>
+          <option value="belka-clubm">Belka Club-M TEL</option>
+          <option value="iran-zolfaghar">Iran Zolfaghar TEL</option>
           <option value="w1-emad">Emad MRBM</option>
           <option value="w3-clubm">Club-M 3M54E Strike</option>
         </select>
@@ -522,7 +545,7 @@
       </div>
     </div>
 
-    <button class="sec-btn" data-sec="secScene">▾ 4D Layers & Environment</button>
+    <button class="sec-btn" data-sec="secScene">▾ 4D Layers &amp; Environment</button>
     <div class="sec-panel open" id="secScene">
       <div class="row-flex">
         <span style="color:var(--muted);font-weight:700;">Time of day</span>
@@ -534,17 +557,18 @@
       </div>
       <div class="chk-grid">
         <label class="chk-item"><input type="checkbox" id="chkRoutes" checked /> 4D Move Paths</label>
+        <label class="chk-item"><input type="checkbox" id="chkAtmo" checked /> Altitude Tiers</label>
         <label class="chk-item"><input type="checkbox" id="chkGlow" checked /> Active Radars</label>
         <label class="chk-item"><input type="checkbox" id="chkTrails" checked /> Flight Arcs</label>
-        <label class="chk-item"><input type="checkbox" id="chkKillChain" checked /> Intercepts & Fire</label>
+        <label class="chk-item"><input type="checkbox" id="chkKillChain" checked /> Intercepts &amp; Fire</label>
         <label class="chk-item"><input type="checkbox" id="chkTelemetry" checked /> Live Telemetry</label>
-        <label class="chk-item"><input type="checkbox" id="chkLabels" checked /> Unit Callsigns</label>
+        <label class="chk-item"><input type="checkbox" id="chkLabels" checked /> Sector Callouts</label>
         <label class="chk-item"><input type="checkbox" id="chkBelka" checked /> Belka Forces</label>
         <label class="chk-item"><input type="checkbox" id="chkIran" checked /> Iran Forces</label>
       </div>
     </div>
 
-    <button class="sec-btn" data-sec="secGuide">▾ Belka 3D Equipment & Event Log</button>
+    <button class="sec-btn" data-sec="secGuide">▾ Belka 3D Equipment &amp; Event Log</button>
     <div class="sec-panel open" id="secGuide">
       <div class="sketchfab-embed-wrapper">
         <iframe
@@ -561,7 +585,7 @@
           src="https://sketchfab.com/models/c6cdc75157e94004969589f6b9bff0de/embed">
         </iframe>
         <div class="embed-caption">
-          <a href="https://sketchfab.com/3d-models/humvee-based-air-defense-system-c6cdc75157e94004969589f6b9bff0de" target="_blank" rel="nofollow noopener noreferrer">Humvee-Based Air Defense System</a> by <a href="https://sketchfab.com/timonfreud" target="_blank" rel="nofollow noopener noreferrer">timonfreud</a> on Sketchfab.
+          <a href="https://sketchfab.com/3d-models/humvee-based-air-defense-system-c6cdc75157e94004969589f6b9bff0de" target="_blank" rel="nofollow noopener noreferrer">Humvee-Based Air Defense System</a> by <a href="https://sketchfab.com/timonfreud" target="_blank" rel="nofollow noopener noreferrer">timonfreud</a> on <a href="https://sketchfab.com" target="_blank" rel="nofollow noopener noreferrer">Sketchfab</a>.
         </div>
       </div>
 
@@ -587,6 +611,28 @@
       <div class="log-box" id="logBox"></div>
     </div>
 
+    <button class="sec-btn" data-sec="secSources">▾ Sources &amp; Key Dates</button>
+    <div class="sec-panel open" id="secSources">
+      <div class="note-box">
+        <div class="note-italic">Ranges are notional. Open-source estimates; official envelopes are classified.</div>
+        <div style="font-weight:800;letter-spacing:0.05em;color:var(--muted);">SOURCES</div>
+        <ol class="src-list">
+          <li>Lockheed Martin</li>
+          <li>CSIS Missile Threat</li>
+          <li>Euro-SD</li>
+          <li>Defence-UA</li>
+          <li>designation-systems.net</li>
+          <li>Northrop Grumman</li>
+          <li>Aviation Week</li>
+          <li>3D models: Humvee AD by timonfreud &amp; 85 mm AA gun by Neo_minigan on Sketchfab (not to scale)</li>
+          <li>Coastlines: Natural Earth</li>
+        </ol>
+        <div style="font-weight:800;letter-spacing:0.05em;color:var(--muted);margin-top:6px;">KEY DATES</div>
+        <div class="key-date-year">2031</div>
+        <div>Glide Phase Interceptor (GPI) planned service entry</div>
+      </div>
+    </div>
+
     <div class="grid-2">
       <button id="btnSavePng">Save PNG</button>
       <button id="btnClean">Clean View</button>
@@ -596,8 +642,8 @@
   <div class="hud-bottom">
     <div class="bookmark-row">
       <button class="bm-btn" data-jump="0.03">02:01Z Salvo Launch</button>
-      <button class="bm-btn" data-jump="0.22">02:06Z SM-3 & Humvee Kill</button>
-      <button class="bm-btn" data-jump="0.35">02:10Z Shoot & Scoot</button>
+      <button class="bm-btn" data-jump="0.22">02:06Z SM-3 &amp; Humvee Kill</button>
+      <button class="bm-btn" data-jump="0.35">02:10Z Shoot &amp; Scoot</button>
       <button class="bm-btn" data-jump="0.50">02:15Z Wave 2 Intercept</button>
       <button class="bm-btn" data-jump="0.82">02:24Z Club-M SEAD Hit</button>
     </div>
@@ -617,7 +663,7 @@
       </select>
     </div>
     <div class="bottom-sub">
-      <span>4D Space-Time Replay • Dynamic Unit Tracks & Radar Attrition</span>
+      <span>Ranges are notional • Open-source estimates; official envelopes are classified.</span>
       <span id="pctReadout">H+05:24 // T+18%</span>
     </div>
   </div>
@@ -633,6 +679,7 @@
         followId: "free",
         tod: "day",
         routes: true,
+        atmo: true,
         glow: true,
         trails: true,
         killChain: true,
@@ -640,13 +687,12 @@
         labels: true,
         belka: true,
         iran: true,
-        yaw: 0.46,
-        pitch: 0.45,
+        yaw: 0.48,
+        pitch: 0.42,
         dist: 118,
         target: { x: 0, y: 7, z: 0 }
       };
 
-      // 4D Units: each unit has time-stamped waypoints [ {t, x, z}, ... ]
       const UNITS = [
         {
           id: "belka-humvee", label: "Humvee AD-1", faction: "BELKA", kind: "humvee_ad",
@@ -666,7 +712,7 @@
           waypoints: [
             { t: 0.0, x: -35, z: 22 },
             { t: 0.68, x: -34, z: 21 },
-            { t: 0.78, x: -39, z: 26 }, // Scoots after firing at t=0.70
+            { t: 0.78, x: -39, z: 26 },
             { t: 1.0, x: -45, z: 28 }
           ]
         },
@@ -691,7 +737,7 @@
           waypoints: [
             { t: 0.0, x: 37, z: -6 },
             { t: 0.14, x: 37, z: -6 },
-            { t: 0.38, x: 44, z: -12 }, // Shoot-and-scoot inland
+            { t: 0.38, x: 44, z: -12 },
             { t: 1.0, x: 49, z: -15 }
           ]
         },
@@ -700,7 +746,7 @@
           waypoints: [
             { t: 0.0, x: 45, z: -8 },
             { t: 0.10, x: 45, z: -8 },
-            { t: 0.35, x: 53, z: -14 }, // Shoot-and-scoot after salvo
+            { t: 0.35, x: 53, z: -14 },
             { t: 1.0, x: 56, z: -18 }
           ]
         },
@@ -709,8 +755,8 @@
           waypoints: [{ t: 0.0, x: 52, z: -19 }, { t: 1.0, x: 52, z: -19 }]
         },
         {
-          id: "iran-radar", label: "Jask Coastal Radar", faction: "IRAN", kind: "jask_radar",
-          destroyedAt: 0.82, // Destroyed by Belka Club-M at t=0.82
+          id: "iran-radar", label: "Jask Radar", faction: "IRAN", kind: "jask_radar",
+          destroyedAt: 0.82,
           waypoints: [{ t: 0.0, x: 40, z: -14 }, { t: 1.0, x: 40, z: -14 }]
         }
       ];
@@ -749,14 +795,13 @@
         { id: "w3-sm3-cap", wave: 3, faction: "BELKA", kind: "sm3_missile", name: "SM-3 Strike", mach: "M9.6", from: { x: -43, y: 1.5, z: 25 }, to: { x: 52, y: 1, z: -19 }, arc: 28, start: 0.76, end: 0.94, intAt: null, intFrom: null, intName: null, outcome: "COUNTER", color: "#0ea5e9", lane: 3 }
       ];
 
-      // Build swimlane bars
       const swimlanesEl = document.getElementById("swimlanes");
       EVENTS.forEach((ev) => {
         const bar = document.createElement("div");
         bar.className = "lane-bar";
         bar.style.left = `${ev.start * 100}%`;
         bar.style.width = `${((ev.intAt || ev.end) - ev.start) * 100}%`;
-        bar.style.top = `${3 + ev.lane * 4.5}px`;
+        bar.style.top = `${3 + ev.lane * 4.2}px`;
         bar.style.background = ev.color;
         swimlanesEl.appendChild(bar);
       });
@@ -785,7 +830,7 @@
         }
 
         const burst =
-          (intercepted && Math.abs(t - ev.intAt) < 0.04) ||
+          (intercepted && Math.abs(t - ev.intAt) < 0.045) ||
           (done && Math.abs(t - ev.end) < 0.05);
 
         return {
@@ -800,27 +845,28 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.22;
+      renderer.toneMappingExposure = 1.24;
 
       const scene = new THREE.Scene();
-      const fog = new THREE.FogExp2(0x3a6b9c, 0.0021);
+      scene.background = new THREE.Color(0x4c78a6);
+      const fog = new THREE.FogExp2(0x4c78a6, 0.0019);
       scene.fog = fog;
 
       const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 700);
-      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x294338, 1.65));
-      const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.1);
+      scene.add(new THREE.HemisphereLight(0xeef6ff, 0x3b4d3b, 1.75));
+      const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.15);
       sunLight.position.set(55, 95, 45);
       scene.add(sunLight);
 
       const seaMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(190, 125, 40, 40),
-        new THREE.MeshStandardMaterial({ color: 0x285a80, roughness: 0.3, metalness: 0.32 })
+        new THREE.PlaneGeometry(210, 140, 48, 48),
+        new THREE.MeshStandardMaterial({ color: 0x35688f, roughness: 0.28, metalness: 0.34 })
       );
       seaMesh.rotation.x = -Math.PI / 2;
       scene.add(seaMesh);
 
       function makeSculptedLand(cx, cz, w, d, baseCol, ridgeCol, sign) {
-        const geo = new THREE.PlaneGeometry(w, d, 42, 34);
+        const geo = new THREE.PlaneGeometry(w, d, 48, 38);
         geo.rotateX(-Math.PI / 2);
         const pos = geo.attributes.position;
         const colors = [];
@@ -832,47 +878,67 @@
           const lx = pos.getX(i);
           const lz = pos.getZ(i);
           const distFromSea = Math.max(0, (lz * sign) + d * 0.25);
-          const hills = Math.sin(lx * 0.16 + sign) * Math.cos(lz * 0.15) * 1.4 + Math.sin(lx * 0.08 - lz * 0.09) * 2.1;
-          const h = Math.max(0.2, (distFromSea / (d * 0.7)) * 4.6 + Math.max(0, hills));
+          const hills = Math.sin(lx * 0.16 + sign) * Math.cos(lz * 0.15) * 1.3 + Math.sin(lx * 0.08 - lz * 0.09) * 1.9;
+          const h = Math.max(0.2, (distFromSea / (d * 0.7)) * 4.4 + Math.max(0, hills));
           pos.setY(i, h);
           cTmp.copy(cLow).lerp(cHigh, Math.min(1, h / 5.5));
           colors.push(cTmp.r, cTmp.g, cTmp.b);
         }
         geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
         geo.computeVertexNormals();
-        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84 }));
+        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }));
         mesh.position.set(cx, 0.2, cz);
         return mesh;
       }
 
-      scene.add(makeSculptedLand(-43, 21, 56, 40, 0x3f693e, 0x7b8c63, 1));
-      scene.add(makeSculptedLand(43, -21, 56, 40, 0x5c6b47, 0x8f7a58, -1));
+      scene.add(makeSculptedLand(-43, 21, 56, 40, 0x4b7346, 0x88966c, 1));
+      scene.add(makeSculptedLand(43, -21, 56, 40, 0x677450, 0x998462, -1));
 
-      // Radar cones
-      const belkaBeam1 = makeBeam(-27, 2.5, 9, -8, 28, 2, 0x38bdf8);
-      const belkaBeam2 = makeBeam(-46, 3.5, 18, -14, 34, 4, 0x60a5fa);
-      const iranBeam = makeBeam(40, 2.5, -14, 4, 24, 6, 0xf97316);
-      scene.add(belkaBeam1, belkaBeam2, iranBeam);
+      // Tiered defense domes + altitude scale axis
+      const atmoGroup = new THREE.Group();
+      const tierLevels = [
+        { y: 5, r: 22, col: 0x22c55e, label: "20 km" },
+        { y: 12, r: 29, col: 0x38bdf8, label: "150 km" },
+        { y: 21, r: 36, col: 0xa855f7, label: "500 km" },
+        { y: 31, r: 44, col: 0x10b981, label: "1000 km" }
+      ];
+      tierLevels.forEach((s) => {
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(s.r, 26, 14, 0, Math.PI * 2, 0, Math.PI * 0.42),
+          new THREE.MeshBasicMaterial({ color: s.col, wireframe: true, transparent: true, opacity: 0.14 })
+        );
+        dome.position.set(-38, 0.8, 18);
+        atmoGroup.add(dome);
+      });
+      const axisLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-62, 1, 24), new THREE.Vector3(-62, 31, 24)]),
+        new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.45 })
+      );
+      atmoGroup.add(axisLine);
+      scene.add(atmoGroup);
 
       function makeBeam(x, y, z, tx, ty, tz, col) {
         const a = new THREE.Vector3(x, y, z);
         const b = new THREE.Vector3(tx, ty, tz);
         const d = new THREE.Vector3().subVectors(b, a);
         const m = new THREE.Mesh(
-          new THREE.ConeGeometry(6.8, d.length(), 18, 1, true),
-          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
+          new THREE.ConeGeometry(6.8, d.length(), 20, 1, true),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.15, side: THREE.DoubleSide, depthWrite: false })
         );
         m.position.copy(a).addScaledVector(d, 0.5);
         m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
         return m;
       }
+      const belkaBeam1 = makeBeam(-27, 2.5, 9, -8, 28, 2, 0x38bdf8);
+      const belkaBeam2 = makeBeam(-46, 3.5, 18, -14, 34, 4, 0x60a5fa);
+      const iranBeam = makeBeam(40, 2.5, -14, 4, 24, 6, 0xf97316);
+      scene.add(belkaBeam1, belkaBeam2, iranBeam);
 
-      // Persistent smoke/fire plume when Jask Radar is hit at t >= 0.82
       const jaskDamagePlume = new THREE.Group();
       jaskDamagePlume.position.set(40, 2.5, -14);
-      const fireCore = new THREE.Mesh(new THREE.ConeGeometry(1.6, 4.5, 12), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85 }));
+      const fireCore = new THREE.Mesh(new THREE.ConeGeometry(1.6, 4.5, 14), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85 }));
       fireCore.position.y = 1.5;
-      const smokeCol = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 0.8, 12, 12), new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.6 }));
+      const smokeCol = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 0.8, 12, 14), new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.6 }));
       smokeCol.position.y = 6.5;
       jaskDamagePlume.add(fireCore, smokeCol);
       jaskDamagePlume.visible = false;
@@ -887,6 +953,16 @@
         return el;
       }
 
+      const tierTags = tierLevels.map((tl) => ({
+        el: makeTag(tl.label, "tier-col"),
+        pos: new THREE.Vector3(-63, tl.y, 24)
+      }));
+
+      const sectorTags = [
+        { el: makeTag("Belka · Humvee AD · 85mm AA · Patriot · Aegis"), pos: new THREE.Vector3(-36, 9, 16) },
+        { el: makeTag("Bandar-e-Jask"), pos: new THREE.Vector3(44, 7, -15) }
+      ];
+
       const routesGroup = new THREE.Group();
       scene.add(routesGroup);
 
@@ -896,7 +972,7 @@
       function buildUnitMesh(unit) {
         const g = new THREE.Group();
         if (unit.kind === "humvee_ad") {
-          const tan = new THREE.MeshStandardMaterial({ color: 0xb6a47e, roughness: 0.65 });
+          const tan = new THREE.MeshStandardMaterial({ color: 0xb8a67e, roughness: 0.62 });
           const dark = new THREE.MeshStandardMaterial({ color: 0x262e38, roughness: 0.5 });
           const accent = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.3 });
           const hull = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.9, 4.2), tan);
@@ -908,27 +984,27 @@
           const turret = new THREE.Group();
           turret.position.set(0, 1.6, -1.2);
           [-0.42, 0.42].forEach((px) => {
-            const pod = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.46, 1.65), tan);
-            pod.position.set(px, 0.45, 0);
-            pod.rotation.x = -0.25;
+            const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.65, 14), tan);
+            pod.rotation.x = Math.PI / 2 - 0.25;
+            pod.position.set(px, 0.48, 0);
             turret.add(pod);
-            const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.44, 10), accent);
-            tip.rotation.x = Math.PI / 2;
+            const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.35, 12), accent);
+            tip.rotation.x = Math.PI / 2 - 0.25;
             tip.position.set(px, 0.65, 0.85);
             turret.add(tip);
           });
           g.add(turret);
           gunHeads.push(turret);
         } else if (unit.kind === "aa85mm") {
-          const olive = new THREE.MeshStandardMaterial({ color: 0x43533d, metalness: 0.5, roughness: 0.45 });
-          const steel = new THREE.MeshStandardMaterial({ color: 0x26303d, metalness: 0.7 });
-          const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.78, 0.95, 14), olive);
+          const olive = new THREE.MeshStandardMaterial({ color: 0x45563e, metalness: 0.5, roughness: 0.45 });
+          const steel = new THREE.MeshStandardMaterial({ color: 0x26303d, metalness: 0.72, roughness: 0.35 });
+          const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.78, 0.95, 16), olive);
           ped.position.y = 1.0;
           g.add(ped);
           const head = new THREE.Group();
           head.position.set(0, 1.75, 0);
           head.rotation.x = -0.4;
-          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.145, 4.4, 12), steel);
+          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.15, 4.4, 14), steel);
           barrel.rotation.x = Math.PI / 2;
           barrel.position.z = 2.2;
           head.add(barrel);
@@ -938,7 +1014,7 @@
           const truck = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.35, 5.4), new THREE.MeshStandardMaterial({ color: 0x4b5d47 }));
           truck.position.y = 0.78;
           g.add(truck);
-          const tubes = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 3.8, 12), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+          const tubes = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 3.8, 14), new THREE.MeshStandardMaterial({ color: 0x64748b }));
           tubes.position.set(0, 2.5, -0.5);
           tubes.rotation.x = -0.24;
           g.add(tubes);
@@ -951,7 +1027,7 @@
           pack.rotation.x = -0.58;
           g.add(pack);
         } else if (unit.kind === "elm2226" || unit.kind === "jask_radar") {
-          const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.35, 2.0, 14), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+          const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.35, 2.0, 16), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
           ped.position.y = 1.0;
           g.add(ped);
           const dish = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.35, 2.45), new THREE.MeshStandardMaterial({ color: unit.faction === "BELKA" ? 0x38bdf8 : 0xf97316, emissive: unit.faction === "BELKA" ? 0x0ea5e9 : 0xea580c, emissiveIntensity: 0.35 }));
@@ -970,7 +1046,7 @@
           const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.2, 4.4), new THREE.MeshStandardMaterial({ color: 0x4d5d46 }));
           chassis.position.y = 0.65;
           g.add(chassis);
-          const msl = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 4.2, 12), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+          const msl = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 4.2, 14), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
           msl.position.set(0, 2.5, -0.3);
           msl.rotation.x = -0.42;
           g.add(msl);
@@ -982,7 +1058,6 @@
         const mesh = buildUnitMesh(u);
         scene.add(mesh);
 
-        // 4D route path line for mobile units
         let routeLine = null;
         if (u.waypoints.length > 2) {
           const pts = u.waypoints.map((w) => new THREE.Vector3(w.x, 1.75, w.z));
@@ -993,35 +1068,62 @@
               dashSize: 1.5,
               gapSize: 1.0,
               transparent: true,
-              opacity: 0.7
+              opacity: 0.65
             })
           );
           routeLine.computeLineDistances();
           routesGroup.add(routeLine);
         }
 
-        const tagEl = makeTag(u.label, "unit-tag " + (u.faction === "IRAN" ? "iran" : ""));
-        return { u, mesh, routeLine, tagEl };
+        return { u, mesh, routeLine };
       });
 
       const eventVisuals = EVENTS.map((ev) => {
         const isBelka = ev.faction === "BELKA";
         const col = isBelka ? 0x38bdf8 : 0xf97316;
-        const actor = new THREE.Mesh(
-          new THREE.ConeGeometry(0.55, 2.8, 12),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: col, emissiveIntensity: 0.55 })
+
+        // Smoother multi-part tapered missile with fins & band
+        const actor = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.42, 0.52, 3.0, 16),
+          new THREE.MeshStandardMaterial({ color: isBelka ? 0xdbeafe : 0xf1f5f9, roughness: 0.35, metalness: 0.3 })
         );
-        actor.rotation.x = Math.PI / 2;
+        body.rotation.x = Math.PI / 2;
+        actor.add(body);
+
+        const nose = new THREE.Mesh(
+          new THREE.ConeGeometry(0.44, 1.25, 16),
+          new THREE.MeshStandardMaterial({ color: isBelka ? 0x38bdf8 : 0x334155, emissive: col, emissiveIntensity: 0.45, roughness: 0.3 })
+        );
+        nose.rotation.x = Math.PI / 2;
+        nose.position.z = 2.05;
+        actor.add(nose);
+
+        const band = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.46, 0.46, 0.35, 16),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b })
+        );
+        band.rotation.x = Math.PI / 2;
+        band.position.z = 0.5;
+        actor.add(band);
+
+        const fins = new THREE.Mesh(
+          new THREE.BoxGeometry(1.65, 0.1, 0.6),
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.4 })
+        );
+        fins.position.z = -1.2;
+        actor.add(fins);
+
         actor.visible = false;
         scene.add(actor);
 
-        const interceptor = new THREE.Mesh(new THREE.ConeGeometry(0.5, 2.1, 10), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        const interceptor = new THREE.Mesh(new THREE.ConeGeometry(0.5, 2.2, 12), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
         interceptor.visible = false;
         scene.add(interceptor);
 
         const pts = [];
-        for (let i = 0; i <= 32; i++) {
-          const u = i / 32;
+        for (let i = 0; i <= 36; i++) {
+          const u = i / 36;
           pts.push(new THREE.Vector3(
             ev.from.x + (ev.to.x - ev.from.x) * u,
             ev.from.y + (ev.to.y - ev.from.y) * u + Math.sin(u * Math.PI) * ev.arc,
@@ -1034,17 +1136,24 @@
         );
         scene.add(trailLine);
 
-        const burst = new THREE.Mesh(
-          new THREE.SphereGeometry(3.2, 16, 16),
-          new THREE.MeshBasicMaterial({ color: ev.outcome === "INT" ? 0x22c55e : 0xef4444, wireframe: true, transparent: true, opacity: 0.9 })
+        const burstGroup = new THREE.Group();
+        const burstSphere = new THREE.Mesh(
+          new THREE.SphereGeometry(2.6, 18, 18),
+          new THREE.MeshBasicMaterial({ color: ev.outcome === "INT" ? 0x22c55e : 0xef4444, wireframe: true, transparent: true, opacity: 0.85 })
         );
-        burst.visible = false;
-        scene.add(burst);
+        const burstRing = new THREE.Mesh(
+          new THREE.RingGeometry(2.2, 3.6, 24),
+          new THREE.MeshBasicMaterial({ color: ev.outcome === "INT" ? 0x4ade80 : 0xf87171, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
+        );
+        burstRing.rotation.x = Math.PI / 2;
+        burstGroup.add(burstSphere, burstRing);
+        burstGroup.visible = false;
+        scene.add(burstGroup);
 
         const telemEl = makeTag("", "telem-tag");
         telemEl.style.display = "none";
 
-        return { ev, actor, interceptor, trailLine, burst, telemEl };
+        return { ev, actor, interceptor, trailLine, burst: burstGroup, telemEl };
       });
 
       function placeScreenTag(el, worldPos, w, h) {
@@ -1052,13 +1161,12 @@
         if (p.z > 1 || p.z < -1) { el.style.display = "none"; return; }
         const sx = (p.x * 0.5 + 0.5) * w;
         const sy = (-p.y * 0.5 + 0.5) * h;
-        if (sx < -60 || sx > w + 60 || sy < 50 || sy > h - 90) { el.style.display = "none"; return; }
+        if (sx < -60 || sx > w + 60 || sy < 50 || sy > h - 95) { el.style.display = "none"; return; }
         el.style.display = "block";
         el.style.left = `${sx.toFixed(1)}px`;
         el.style.top = `${sy.toFixed(1)}px`;
       }
 
-      // HUD Controls
       const drawer = document.getElementById("drawer");
       const scrubber = document.getElementById("scrubber");
       const playBtn = document.getElementById("playBtn");
@@ -1083,10 +1191,10 @@
       document.getElementById("speedSelect").addEventListener("change", (e) => { state.speed = Number(e.target.value); });
       document.getElementById("todSelect").addEventListener("change", (e) => {
         state.tod = e.target.value;
-        const hex = state.tod === "day" ? 0x3a6b9c : state.tod === "dusk" ? 0x283655 : 0x070d19;
+        const hex = state.tod === "day" ? 0x4c78a6 : state.tod === "dusk" ? 0x334466 : 0x09101f;
         scene.background = new THREE.Color(hex);
         fog.color.setHex(hex);
-        sunLight.intensity = state.tod === "day" ? 2.1 : state.tod === "dusk" ? 1.35 : 0.9;
+        sunLight.intensity = state.tod === "day" ? 2.15 : state.tod === "dusk" ? 1.4 : 0.95;
       });
       document.getElementById("followSelect").addEventListener("change", (e) => { state.followId = e.target.value; });
 
@@ -1101,9 +1209,9 @@
           state.followId = "free";
           document.getElementById("followSelect").value = "free";
           const c = btn.dataset.cam;
-          if (c === "overview") { state.target = { x: 0, y: 7, z: 0 }; state.dist = 118; state.yaw = 0.46; state.pitch = 0.45; }
-          if (c === "muscat") { state.target = { x: -34, y: 4, z: 16 }; state.dist = 32; state.yaw = 0.55; state.pitch = 0.42; }
-          if (c === "jask") { state.target = { x: 43, y: 5, z: -14 }; state.dist = 38; state.yaw = -0.55; state.pitch = 0.44; }
+          if (c === "overview") { state.target = { x: 0, y: 7, z: 0 }; state.dist = 118; state.yaw = 0.48; state.pitch = 0.42; }
+          if (c === "muscat") { state.target = { x: -34, y: 4, z: 16 }; state.dist = 32; state.yaw = 0.55; state.pitch = 0.40; }
+          if (c === "jask") { state.target = { x: 43, y: 5, z: -14 }; state.dist = 38; state.yaw = -0.55; state.pitch = 0.42; }
           if (c === "scoot") { state.t = 0.34; state.target = { x: 44, y: 4, z: -12 }; state.dist = 34; }
           if (c === "wave2") { state.t = 0.49; state.target = { x: -16, y: 14, z: 8 }; state.dist = 56; }
           if (c === "strike") { state.t = 0.81; state.target = { x: 24, y: 8, z: -8 }; state.dist = 48; }
@@ -1112,6 +1220,7 @@
 
       const bindChk = (id, prop) => document.getElementById(id).addEventListener("change", (e) => { state[prop] = e.target.checked; });
       bindChk("chkRoutes", "routes");
+      bindChk("chkAtmo", "atmo");
       bindChk("chkGlow", "glow");
       bindChk("chkTrails", "trails");
       bindChk("chkKillChain", "killChain");
@@ -1142,7 +1251,7 @@
       });
 
       function formatZulu(t) {
-        const totalSec = Math.round(t * 1800); // 30-minute operation window from 02:00:00Z
+        const totalSec = Math.round(t * 1800);
         const mins = Math.floor(totalSec / 60);
         const secs = totalSec % 60;
         return `02:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}Z`;
@@ -1163,6 +1272,7 @@
         const jaskDestroyed = state.t >= 0.82;
 
         routesGroup.visible = state.routes;
+        atmoGroup.visible = state.atmo;
         belkaBeam1.visible = state.glow && state.belka;
         belkaBeam2.visible = state.glow && state.belka;
         iranBeam.visible = state.glow && state.iran && !jaskDestroyed;
@@ -1176,8 +1286,7 @@
           mesh.rotation.y += dt * 2.1;
         });
 
-        // Update 4D unit positions along time waypoints
-        unitVisuals.forEach(({ u, mesh, routeLine, tagEl }) => {
+        unitVisuals.forEach(({ u, mesh, routeLine }) => {
           const fOk = u.faction === "BELKA" ? state.belka : state.iran;
           mesh.visible = fOk;
           if (routeLine) routeLine.visible = fOk && state.routes;
@@ -1188,14 +1297,6 @@
 
           if (state.followId === u.id) {
             state.target = { x: pos.x, y: 3.5, z: pos.z };
-          }
-
-          if (fOk && state.labels && !document.body.classList.contains("clean-view")) {
-            const dead = u.destroyedAt && state.t >= u.destroyedAt;
-            tagEl.textContent = dead ? `${u.label} [DESTROYED]` : pos.moving ? `${u.label} [MOVING]` : u.label;
-            placeScreenTag(tagEl, new THREE.Vector3(pos.x, 5.2, pos.z), vw, vh);
-          } else {
-            tagEl.style.display = "none";
           }
         });
 
@@ -1236,6 +1337,7 @@
 
           if (r.burst && r.burstPos && state.killChain) {
             v.burst.position.set(r.burstPos.x, r.burstPos.y, r.burstPos.z);
+            v.burst.rotation.y += dt * 3;
           }
 
           if (v.ev.intName && v.ev.intName.includes("SM-3") && state.t >= v.ev.start + 0.06) sm3Used++;
@@ -1256,7 +1358,7 @@
         });
 
         document.getElementById("liveBadge").textContent =
-          badgeText || (jaskDestroyed ? "Jask Coastal Radar Suppressed — Belka Air Superiority" : "4D Replay Active — Mobile TELs & Radars Synced");
+          badgeText || (jaskDestroyed ? "Jask Radar Suppressed — Belka Strike Complete" : "4D Replay Active — Mobile TELs & Radars Synced");
 
         camera.position.set(
           state.target.x + Math.sin(state.yaw) * Math.cos(state.pitch) * state.dist,
@@ -1264,6 +1366,22 @@
           state.target.z + Math.cos(state.yaw) * Math.cos(state.pitch) * state.dist
         );
         camera.lookAt(state.target.x, state.target.y, state.target.z);
+
+        tierTags.forEach((tt) => {
+          if (state.atmo && state.labels && !document.body.classList.contains("clean-view")) {
+            placeScreenTag(tt.el, tt.pos, vw, vh);
+          } else {
+            tt.el.style.display = "none";
+          }
+        });
+
+        sectorTags.forEach((st) => {
+          if (state.labels && !document.body.classList.contains("clean-view")) {
+            placeScreenTag(st.el, st.pos, vw, vh);
+          } else {
+            st.el.style.display = "none";
+          }
+        });
 
         const zulu = formatZulu(state.t);
         document.getElementById("zuluClock").textContent = zulu;
