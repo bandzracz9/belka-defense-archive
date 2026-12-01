@@ -499,12 +499,31 @@
       </div>
     </div>
 
-    <button class="sec-btn" data-sec="secGuide">▾ Reading the model & 85mm embed</button>
+    <button class="sec-btn" data-sec="secGuide">▾ Reading the model & Belka embeds</button>
     <div class="sec-panel open" id="secGuide">
       <div class="guide-text">
-        <p><strong style="color:#38bdf8;">Belka (Muscat):</strong> Detailed 85 mm air defense gun battery, Club-M coastal launcher, MIM-104 Patriot four-canister TEL, EL/M-2226 coastal radar, Aegis Ashore deckhouse, and SM-3 Block IA interceptors.</p>
+        <p><strong style="color:#38bdf8;">Belka (Muscat):</strong> Humvee-based air defense system, 85 mm air defense gun battery, Club-M coastal launcher, MIM-104 Patriot four-canister TEL, EL/M-2226 coastal radar, Aegis Ashore deckhouse, and SM-3 Block IA interceptors.</p>
         <p><strong style="color:#f97316;">Iran (Bandar-e-Jask):</strong> Soumar cruise missiles, Emad MRBMs, and Zolfaghar SRBMs launching toward Muscat and coastal sectors.</p>
         <p>Not to scale — tactical visualization for Belka (Muscat) vs. Iran (Bandar-e-Jask).</p>
+      </div>
+
+      <div class="sketchfab-embed-wrapper">
+        <iframe
+          title="Humvee-Based Air Defense System"
+          frameborder="0"
+          allowfullscreen
+          mozallowfullscreen="true"
+          webkitallowfullscreen="true"
+          allow="autoplay; fullscreen; xr-spatial-tracking"
+          xr-spatial-tracking
+          execution-while-out-of-viewport
+          execution-while-not-rendered
+          web-share
+          src="https://sketchfab.com/models/c6cdc75157e94004969589f6b9bff0de/embed">
+        </iframe>
+        <div class="embed-caption">
+          <a href="https://sketchfab.com/3d-models/humvee-based-air-defense-system-c6cdc75157e94004969589f6b9bff0de" target="_blank" rel="nofollow noopener noreferrer">Humvee-Based Air Defense System</a> by <a href="https://sketchfab.com/timonfreud" target="_blank" rel="nofollow noopener noreferrer">timonfreud</a> on <a href="https://sketchfab.com" target="_blank" rel="nofollow noopener noreferrer">Sketchfab</a>.
+        </div>
       </div>
 
       <div class="sketchfab-embed-wrapper">
@@ -586,6 +605,7 @@
       };
 
       const SITES = [
+        { id: "belka-humvee-ad", faction: "BELKA", kind: "humvee_ad", x: -30, z: 18 },
         { id: "belka-85mm", faction: "BELKA", kind: "aa85mm", x: -32, z: 16 },
         { id: "belka-clubm", faction: "BELKA", kind: "clubm", x: -35, z: 22 },
         { id: "belka-patriot", faction: "BELKA", kind: "patriot", x: -38, z: 11 },
@@ -603,7 +623,7 @@
 
       const EVENTS = [
         { id: "w1-zolfaghar", wave: 1, faction: "IRAN", kind: "zolfaghar", name: "Zolfaghar SRBM", mach: "M5.0", from: { x: 45, y: 1.5, z: -8 }, to: { x: -42, y: 1, z: 14 }, arc: 22, start: 0.02, end: 0.24, intAt: 0.16, intFrom: { x: -38, y: 1.5, z: 11 }, intName: "MIM-104 Patriot", outcome: "INT" },
-        { id: "w1-soumar", wave: 1, faction: "IRAN", kind: "soumar", name: "Soumar Cruise", mach: "M0.8", from: { x: 37, y: 1.2, z: -6 }, to: { x: -35, y: 1, z: 22 }, arc: 4.5, start: 0.06, end: 0.30, intAt: 0.22, intFrom: { x: -27, y: 2.5, z: 9 }, intName: "EL/M-2226 + 85mm AA", outcome: "INT" },
+        { id: "w1-soumar", wave: 1, faction: "IRAN", kind: "soumar", name: "Soumar Cruise", mach: "M0.8", from: { x: 37, y: 1.2, z: -6 }, to: { x: -35, y: 1, z: 22 }, arc: 4.5, start: 0.06, end: 0.30, intAt: 0.22, intFrom: { x: -27, y: 2.5, z: 9 }, intName: "EL/M-2226 + Humvee AD / 85mm AA", outcome: "INT" },
         { id: "w1-emad", wave: 1, faction: "IRAN", kind: "emad", name: "Emad MRBM", mach: "M7.2", from: { x: 52, y: 1.5, z: -19 }, to: { x: -46, y: 1, z: 18 }, arc: 36, start: 0.10, end: 0.33, intAt: 0.24, intFrom: { x: -43, y: 1.5, z: 25 }, intName: "SM-3 Block IA", outcome: "INT" },
         { id: "w2-emad-2", wave: 2, faction: "IRAN", kind: "emad", name: "Emad RV Dive", mach: "M7.5", from: { x: 47, y: 1.5, z: -24 }, to: { x: -38, y: 1, z: 11 }, arc: 32, start: 0.36, end: 0.58, intAt: 0.49, intFrom: { x: -43, y: 1.5, z: 25 }, intName: "Aegis Ashore + SM-3", outcome: "INT" },
         { id: "w2-soumar-2", wave: 2, faction: "IRAN", kind: "soumar", name: "Soumar Sea-Skim", mach: "M0.85", from: { x: 40, y: 1.2, z: -14 }, to: { x: -35, y: 1, z: 22 }, arc: 3.5, start: 0.42, end: 0.65, intAt: null, intFrom: null, intName: null, outcome: "HIT" },
@@ -778,6 +798,67 @@
       const radarDishes = [];
       const gunHeads = [];
 
+      function buildHumveeAdAssembly() {
+        const group = new THREE.Group();
+        const desertTan = new THREE.MeshStandardMaterial({ color: 0xb6a47e, roughness: 0.65, metalness: 0.15 });
+        const darkChassis = new THREE.MeshStandardMaterial({ color: 0x262e38, roughness: 0.55, metalness: 0.45 });
+        const tireRubber = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.88, metalness: 0.05 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.8 });
+        const belkaAccent = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.25 });
+
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 2.05), desertTan);
+        hull.position.set(0, 0.92, 0);
+        group.add(hull);
+
+        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.68, 1.92), desertTan);
+        hood.position.set(1.25, 1.22, 0);
+        group.add(hood);
+
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.85, 1.96), desertTan);
+        cabin.position.set(-0.15, 1.65, 0);
+        group.add(cabin);
+
+        const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 1.72), glassMat);
+        windshield.position.set(0.62, 1.68, 0);
+        windshield.rotation.z = -0.22;
+        group.add(windshield);
+
+        [-1.35, 1.35].forEach((wx) => {
+          [-1.08, 1.08].forEach((wz) => {
+            const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.34, 16), tireRubber);
+            tire.rotation.x = Math.PI / 2;
+            tire.position.set(wx, 0.48, wz);
+            group.add(tire);
+          });
+        });
+
+        const turretGroup = new THREE.Group();
+        turretGroup.position.set(-1.25, 1.55, 0);
+
+        const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.76, 0.35, 14), darkChassis);
+        turretGroup.add(turretBase);
+
+        [-0.42, 0.42].forEach((pz) => {
+          const pod = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.46, 0.42), desertTan);
+          pod.position.set(0.1, 0.46, pz);
+          pod.rotation.z = 0.24;
+          turretGroup.add(pod);
+
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.44, 10), belkaAccent);
+          cap.rotation.x = Math.PI / 2;
+          cap.position.set(0.92, 0.65, pz);
+          turretGroup.add(cap);
+        });
+
+        const sensorMast = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 0.65), darkChassis);
+        sensorMast.position.set(-0.35, 0.55, 0);
+        turretGroup.add(sensorMast);
+
+        group.add(turretGroup);
+        gunHeads.push(turretGroup);
+        return group;
+      }
+
       function build85mmGunAssembly() {
         const gunGroup = new THREE.Group();
 
@@ -860,7 +941,9 @@
         const g = new THREE.Group();
         g.position.set(site.x, 1.5, site.z);
 
-        if (site.kind === "aa85mm") {
+        if (site.kind === "humvee_ad") {
+          g.add(buildHumveeAdAssembly());
+        } else if (site.kind === "aa85mm") {
           g.add(build85mmGunAssembly());
         } else if (site.kind === "clubm") {
           const truck = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.35, 2.3), new THREE.MeshStandardMaterial({ color: 0x4b5d47, roughness: 0.48, metalness: 0.25 }));
@@ -989,7 +1072,7 @@
 
       const layerCalloutTags = [
         { el: makeTag("SM-3 Block IA · upper tier"), pos: new THREE.Vector3(-18, 28, 8), minT: 0.0, maxT: 0.36 },
-        { el: makeTag("85 mm AA · Aegis Ashore · Patriot · EL/M-2226"), pos: new THREE.Vector3(-35, 9, 14), minT: 0.0, maxT: 1.0 },
+        { el: makeTag("Humvee AD · 85 mm AA · Aegis Ashore · Patriot · EL/M-2226"), pos: new THREE.Vector3(-35, 9, 14), minT: 0.0, maxT: 1.0 },
         { el: makeTag("Club-M & Zolfaghar corridor"), pos: new THREE.Vector3(14, 16, -4), minT: 0.65, maxT: 1.0 },
         { el: makeTag("Bandar-e-Jask"), pos: new THREE.Vector3(41, 6, -16), minT: 0.0, maxT: 1.0 },
         { el: makeTag("Muscat"), pos: new THREE.Vector3(-42, 7, 16), minT: 0.0, maxT: 1.0 }
