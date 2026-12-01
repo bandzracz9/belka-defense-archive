@@ -316,6 +316,33 @@
       margin: 0 0 7px;
     }
 
+    .sketchfab-embed-wrapper {
+      margin: 8px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--panel-sub);
+    }
+
+    .sketchfab-embed-wrapper iframe {
+      display: block;
+      width: 100%;
+      height: 210px;
+    }
+
+    .embed-caption {
+      padding: 6px 8px;
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .embed-caption a {
+      color: var(--belka);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
     .log-box {
       max-height: 96px;
       overflow-y: auto;
@@ -472,13 +499,33 @@
       </div>
     </div>
 
-    <button class="sec-btn" data-sec="secGuide">▾ Reading the model</button>
-    <div class="sec-panel" id="secGuide">
+    <button class="sec-btn" data-sec="secGuide">▾ Reading the model & 85mm embed</button>
+    <div class="sec-panel open" id="secGuide">
       <div class="guide-text">
         <p><strong style="color:#38bdf8;">Belka (Muscat):</strong> Club-M coastal launcher, MIM-104 Patriot four-canister TEL, EL/M-2226 coastal radar, Aegis Ashore deckhouse, and SM-3 Block IA interceptors.</p>
         <p><strong style="color:#f97316;">Iran (Bandar-e-Jask):</strong> Soumar cruise missiles, Emad MRBMs, and Zolfaghar SRBMs launching toward Muscat and coastal sectors.</p>
         <p>Not to scale — tactical visualization for Belka (Muscat) vs. Iran (Bandar-e-Jask).</p>
       </div>
+
+      <div class="sketchfab-embed-wrapper">
+        <iframe
+          title="85 mm air defense gun"
+          frameborder="0"
+          allowfullscreen
+          mozallowfullscreen="true"
+          webkitallowfullscreen="true"
+          allow="autoplay; fullscreen; xr-spatial-tracking"
+          xr-spatial-tracking
+          execution-while-out-of-viewport
+          execution-while-not-rendered
+          web-share
+          src="https://sketchfab.com/models/85mm-air-defense-gun/embed">
+        </iframe>
+        <div class="embed-caption">
+          <a href="https://sketchfab.com/Neo_minigan" target="_blank" rel="noopener noreferrer">85 mm air defense gun</a> by <strong>Neo_minigan</strong> on Sketchfab (replace the <code>src</code> ID if your Sketchfab embed URL uses a specific model hash).
+        </div>
+      </div>
+
       <div class="log-box" id="logBox"></div>
     </div>
 
@@ -616,7 +663,6 @@
       sunLight.position.set(55, 95, 45);
       scene.add(sunLight);
 
-      // Sea with subtle coastline contour
       const seaMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(190, 125, 36, 36),
         new THREE.MeshStandardMaterial({ color: 0x2c5f84, roughness: 0.34, metalness: 0.25 })
@@ -624,7 +670,6 @@
       seaMesh.rotation.x = -Math.PI / 2;
       scene.add(seaMesh);
 
-      // Sculpted heightfield terrain for Muscat (Belka) & Bandar-e-Jask (Iran)
       const terrainGroup = new THREE.Group();
       function makeSculptedLand(cx, cz, w, d, baseCol, ridgeCol, sign) {
         const geo = new THREE.PlaneGeometry(w, d, 36, 28);
@@ -664,7 +709,6 @@
       terrainGroup.add(makeSculptedLand(43, -21, 56, 40, 0x5c6b47, 0x8f7a58, -1));
       scene.add(terrainGroup);
 
-      // Clouds & Stars
       const cloudsGroup = new THREE.Group();
       const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, depthWrite: false });
       [[-22, 13, 10], [4, 16, -6], [22, 14, 12], [-10, 18, -12]].forEach(([x, y, z], i) => {
@@ -683,7 +727,6 @@
       const starsPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.1, transparent: true, opacity: 0.65 }));
       scene.add(starsPoints);
 
-      // Layered altitude domes + vertical altitude reference mast (20km / 150km / 500km / 1000km)
       const atmoGroup = new THREE.Group();
       const tierLevels = [
         { y: 5, r: 22, col: 0x22c55e, label: "20 km" },
@@ -700,7 +743,6 @@
         atmoGroup.add(dome);
       });
 
-      // Vertical altitude axis line on left side
       const axisPts = [new THREE.Vector3(-62, 1, 24), new THREE.Vector3(-62, 31, 24)];
       const axisLine = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(axisPts),
@@ -709,7 +751,6 @@
       atmoGroup.add(axisLine);
       scene.add(atmoGroup);
 
-      // Radar / engagement beams
       const beamsGroup = new THREE.Group();
       function addBeam(x, y, z, tx, ty, tz, col) {
         const a = new THREE.Vector3(x, y, z);
@@ -728,7 +769,6 @@
       addBeam(40, 2, -14, 4, 24, 6, 0xf97316);
       scene.add(beamsGroup);
 
-      // Hardware meshes
       const belkaGroup = new THREE.Group();
       const iranGroup = new THREE.Group();
       const radarDishes = [];
@@ -837,7 +877,6 @@
       scene.add(belkaGroup);
       scene.add(iranGroup);
 
-      // Projected 3D Labels & Telemetry DOM elements
       const labelsLayer = document.getElementById("labelsLayer");
       function makeTag(text, cls = "") {
         const el = document.createElement("div");
@@ -860,7 +899,6 @@
         { el: makeTag("Muscat"), pos: new THREE.Vector3(-42, 7, 16), minT: 0.0, maxT: 1.0 }
       ];
 
-      // Event visuals + per-missile telemetry tags
       const eventVisuals = EVENTS.map((ev) => {
         const isBelka = ev.faction === "BELKA";
         const col = isBelka ? 0x38bdf8 : 0xf97316;
@@ -1185,7 +1223,6 @@
         );
         camera.lookAt(state.target.x, state.target.y, state.target.z);
 
-        // Update 3D-projected altitude scale and tactical labels
         tierTags.forEach((tt) => {
           if (state.atmosphere && state.labels && !document.body.classList.contains("clean-view")) {
             placeScreenTag(tt.el, tt.pos, vw, vh);
