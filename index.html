@@ -558,11 +558,7 @@
   </div>
 
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-  <script type="module">
-    import { GLTFLoader } from "https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
-
-    const gltfLoader = new GLTFLoader();
-
+  <script>
     (function () {
       const state = {
         t: 0.18,
@@ -782,22 +778,6 @@
       const radarDishes = [];
       const gunHeads = [];
 
-      // Optional helper: drop a .glb file next to index.html and call loadGlbModel(targetGroup, "./85mm_aa.glb", scale)
-      function loadGlbModel(parentGroup, url, scale = 1, yOffset = 0) {
-        gltfLoader.load(
-          url,
-          (gltf) => {
-            parentGroup.clear();
-            const model = gltf.scene;
-            model.scale.setScalar(scale);
-            model.position.y = yOffset;
-            parentGroup.add(model);
-          },
-          undefined,
-          () => {}
-        );
-      }
-
       function build85mmGunAssembly() {
         const gunGroup = new THREE.Group();
 
@@ -807,7 +787,6 @@
         const rimSteel = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.4 });
         const belkaTrim = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.25 });
 
-        // Stabilizer pad & axle
         const pad = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 2.2), darkSteel);
         pad.position.y = 0.08;
         gunGroup.add(pad);
@@ -817,7 +796,6 @@
         axle.position.set(0, 0.68, 0.25);
         gunGroup.add(axle);
 
-        // Left & right road wheels with tire + hub
         [-1.12, 1.12].forEach((wx) => {
           const wheelUnit = new THREE.Group();
           wheelUnit.position.set(wx, 0.68, 0.25);
@@ -833,7 +811,6 @@
           gunGroup.add(wheelUnit);
         });
 
-        // Split trail legs / outriggers extending backward
         [-0.72, 0.72].forEach((tx, idx) => {
           const trail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 2.5), oliveMetal);
           trail.position.set(tx * 1.25, 0.42, -1.05);
@@ -842,7 +819,6 @@
           gunGroup.add(trail);
         });
 
-        // Rotating pedestal & gun shield
         const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.78, 0.95, 16), oliveMetal);
         pedestal.position.set(0, 1.15, 0.15);
         gunGroup.add(pedestal);
@@ -852,7 +828,6 @@
         shield.rotation.x = -0.22;
         gunGroup.add(shield);
 
-        // Elevating barrel assembly
         const head = new THREE.Group();
         head.position.set(0, 1.92, 0.15);
         head.rotation.x = -0.42;
@@ -997,10 +972,6 @@
       SITES.forEach((s) => (s.faction === "BELKA" ? belkaGroup : iranGroup).add(buildSiteMesh(s)));
       scene.add(belkaGroup);
       scene.add(iranGroup);
-
-      // If you place a local .glb file in your repo (e.g., ./85mm-air-defense-gun.glb), uncomment below to load it directly:
-      // const gunSite = belkaGroup.children[0];
-      // if (gunSite) loadGlbModel(gunSite, "./85mm-air-defense-gun.glb", 1.2, 0);
 
       const labelsLayer = document.getElementById("labelsLayer");
       function makeTag(text, cls = "") {
